@@ -15,20 +15,20 @@
     judul: 'Kuesioner',
     buka(el) {
       const q = gudang.semua(), l = gudang.link();
-      el.innerHTML = `<div class="lebar atur"><h1>Kuesioner</h1><p>Tiap kuesioner punya pertanyaan, link, jawaban, dan dashboard sendiri.</p>
+      el.innerHTML = `<div class="lebar atur"><h1>Kuesioner</h1><p>Tiap kuesioner punya builder, link, jawaban, dan dashboard sendiri.</p>
         <ul class="kartu">${Object.entries(q).map(([id, x]) => `<li><a href="#q/${aman(id)}"><strong>${aman(x.nama)}</strong>
           <span>${x.khusus ? 'Modul khusus dengan penilaian assessor' : `${x.tanya.length} pertanyaan, ${gudang.data(id).length} jawaban`}, ${l.filter((k) => k.q === id && k.buka).length} link terbuka</span></a></li>`).join('')}</ul>
         <form class="baru" novalidate><label for="baru">Buat kuesioner baru</label><div><input id="baru" maxlength="60" placeholder="Misalnya: Evaluasi induksi"><button class="utama">Buat kuesioner</button></div><p class="pesan" role="alert"></p></form></div>`;
       $('form', el).onsubmit = (e) => {
         e.preventDefault(); const nama = $('#baru', el).value.trim();
         if (!nama) { $('.pesan', el).textContent = 'Isi nama kuesioner dahulu.'; $('#baru', el).focus(); return; }
-        const id = 'k' + gudang.token(); gudang.tulis(id, { nama, tanya: [], blok: [] }); location.hash = `q/${id}/pertanyaan`;
+        const id = 'k' + gudang.token(); gudang.tulis(id, { nama, tanya: [], blok: [] }); location.hash = `q/${id}/builder`;
       };
     },
   };
 
   // ---- Tab pertanyaan
-  let ubah = null;
+  let ubah = null, kabariBuilder;
   const tabTanya = (el, id) => {
     const q = gudang.ambil(id), d = gudang.data(id);
     if (q.khusus) {
@@ -50,7 +50,7 @@
         ${n(x.kode) ? `<button type="button" data-p="mati" data-i="${i}">${x.mati ? 'Tampilkan lagi' : 'Sembunyikan'}</button>` : `<button type="button" data-p="hapus" data-i="${i}">Hapus</button>`}</div></li>`)).join('')}</ol>` : '<p class="kosong">Belum ada pertanyaan. Tambahkan yang pertama.</p>'}
       ${ubah === 'baru' ? form() : '<button type="button" class="utama" data-p="baru">Tambah pertanyaan</button>'}
       <p class="kecil">Pertanyaan yang sudah punya jawaban tidak bisa dihapus, hanya disembunyikan. Jawabannya tetap ada di dashboard.</p></div>`;
-    const lagi = (sel) => { tabTanya(el, id); $(sel, el)?.focus(); };
+    const lagi = (sel) => { tabTanya(el, id); kabariBuilder(); $(sel, el)?.focus(); };
     $$('[data-p]', el).forEach((b) => (b.onclick = () => {
       const i = +b.dataset.i, p = b.dataset.p;
       if (p === 'baru' || p === 'ubah') { ubah = p === 'baru' ? 'baru' : i; return lagi('#p-teks'); }
@@ -99,28 +99,50 @@
 
   // ---- Tab jawaban
   const tabJawab = (el, id) => {
+    const umum = DATA_UMUM.filter(([x]) => gudang.setelan(id).umum.includes(x));
     const q = gudang.ambil(id), d = gudang.data(id), m = master(), akhir = d.slice(-20).reverse();
     el.innerHTML = `<div class="lebar isi-tab"><p>${d.length} jawaban masuk. ${d.length ? 'Tabel ini menampilkan 20 yang terbaru. Nama responden tidak disimpan.' : 'Bagikan link untuk mulai mengumpulkan jawaban.'}</p>
-      ${d.length ? `<div class="gulir" tabindex="0" role="region" aria-label="Tabel jawaban"><table class="jawab"><thead><tr><th>Bulan</th><th>Site</th><th>Departemen</th>${q.tanya.map((x) => `<th>${aman(x.teks)}</th>`).join('')}</tr></thead>
-      <tbody>${akhir.map((r) => `<tr><td>${BULAN[r.bulan]}</td><td>${aman(m.site[r.site] ?? '-')}</td><td>${aman(m.departemen[r.dep] ?? '-')}</td>${q.tanya.map((x) => `<td>${aman(r.j[x.kode] ?? '-')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+      ${d.length ? `<div class="gulir" tabindex="0" role="region" aria-label="Tabel jawaban"><table class="jawab"><thead><tr><th>Bulan</th><th>Site</th><th>Departemen</th>${umum.map(([, l]) => `<th>${l}</th>`).join('')}${q.tanya.map((x) => `<th>${aman(x.teks)}</th>`).join('')}</tr></thead>
+      <tbody>${akhir.map((r) => `<tr><td>${BULAN[r.bulan]}</td><td>${aman(m.site[r.site] ?? '-')}</td><td>${aman(m.departemen[r.dep] ?? '-')}</td>${umum.map(([u]) => `<td>${aman(r.u?.[u] ?? '-')}</td>`).join('')}${q.tanya.map((x) => `<td>${aman(r.j[x.kode] ?? '-')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</div>`;
   };
 
-  const TAB = { pertanyaan: 'Pertanyaan', link: 'Link', jawaban: 'Jawaban', sampling: 'Sampling', assessor: 'Penilaian assessor', dashboard: 'Dashboard' };
+  // ---- Builder: semua pengaturan satu kuesioner di satu tempat
+  const susunan = (id) => {
+    const q = gudang.ambil(id), s = gudang.setelan(id), jab = s.jabatan ? s.kelompok.reduce((a, k) => a + k.jabatan.length, 0) : 0;
+    return {
+      pertanyaan: ['Pertanyaan', q.khusus ? 'Standar SML' : `${q.tanya.length} pertanyaan`],
+      responden: ['Data responden', s.kenal === 'id' ? 'ID dan nama' : 'Tanpa identitas'],
+      jabatan: ['Jabatan', s.jabatan ? `${jab} jabatan` : 'Tidak dipakai'],
+      sampling: ['Sampling', !s.target ? 'Tidak dipakai' : jab ? `Target ${s.kelompok.flatMap(targetJabatan).reduce((a, b) => a + b, 0)}` : 'Perlu jabatan'],
+      ...(!q.khusus && { dashboard: ['Dashboard', `${q.blok.length} blok`] }),
+    };
+  };
+  const tabBuilder = (el, id, minta) => {
+    const kini = Object.hasOwn(susunan(id), minta ?? '') ? minta : 'pertanyaan';
+    el.innerHTML = `<nav class="lebar bagian" aria-label="Bagian builder">${Object.entries(susunan(id)).map(([k, [n]]) => `<a href="#q/${aman(id)}/builder/${k}" data-bagian="${k}"${k === kini ? ' aria-current="page"' : ''}><b>${n}</b><span></span></a>`).join('')}</nav><div id="bagian"></div>`;
+    const kabari = () => Object.entries(susunan(id)).forEach(([k, [, t]]) => { $(`[data-bagian="${k}"] span`, el).textContent = t; });
+    const w = $('#bagian', el); kabari(); kabariBuilder = kabari;
+    if (kini === 'pertanyaan') return tabTanya(w, id), null;
+    const b = kini === 'dashboard' ? BAGIAN.builder : BAGIAN.setelan;
+    b.buka(w, id, kini, kabari);
+    return b;
+  };
+
+  const TAB = { builder: 'Builder', link: 'Link', jawaban: 'Jawaban', assessor: 'Penilaian assessor', dashboard: 'Dashboard' };
   let anak;
   LAYAR.q = {
     judul: 'Kuesioner',
-    buka(el, id, tab) {
+    buka(el, id, tab, bagian) {
       const q = gudang.ambil(id); ubah = null; anak = null;
       if (!q) { location.replace('#daftar'); return; }
       const ada = Object.keys(TAB).filter((t) => (q.khusus ? t !== 'jawaban' : t !== 'assessor'));
-      const kini = ada.includes(tab) ? tab : q.khusus ? 'dashboard' : ada[0];
+      const kini = ada.includes(tab) ? tab : q.khusus ? 'dashboard' : 'builder';
       el.innerHTML = `<div class="lebar judul-q"><a href="#daftar">Semua kuesioner</a><h1>${aman(q.nama)}</h1></div>
         <nav class="tab" aria-label="Bagian kuesioner"><div class="lebar">${ada.map((t) => `<a href="#q/${aman(id)}/${t}"${t === kini ? ' aria-current="page"' : ''}>${TAB[t]}</a>`).join('')}</div></nav><div id="tab"></div>`;
       const w = $('#tab', el);
-      if (kini === 'pertanyaan') tabTanya(w, id);
+      if (kini === 'builder') anak = tabBuilder(w, id, bagian);
       if (kini === 'link') tabLink(w, id);
       if (kini === 'jawaban') tabJawab(w, id);
-      if (kini === 'sampling') { anak = BAGIAN.sampling; anak.buka(w, id); }
       if (kini === 'assessor') { anak = BAGIAN.assessor; anak.buka(w); }
       if (kini === 'dashboard') { anak = q.khusus ? BAGIAN.dashboard : BAGIAN.builder; anak.buka(w, id); }
       $('.tab [aria-current]', el).scrollIntoView({ block: 'nearest', inline: 'center' });

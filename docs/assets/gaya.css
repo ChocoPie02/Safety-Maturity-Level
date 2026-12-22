@@ -83,6 +83,17 @@ select:disabled,textarea:disabled{background:#e4ebea}
 .baris-tombol.kiri{justify-content:flex-start;flex-wrap:wrap}
 [hidden]{display:none!important}
 
+/* Builder */
+.bagian{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding-block:18px 4px}
+.bagian a{display:block;padding:9px 13px 10px;min-height:60px;color:var(--tinta);text-decoration:none;background:var(--abu);border-radius:6px;line-height:1.3}
+.bagian a:hover{background:#dfe8e6}.bagian b{display:block;font:600 1.12rem/1.3 var(--rambu)}.bagian span{font-size:.92rem;color:var(--redup)}
+.bagian a[aria-current]{background:var(--tua);color:#fff}.bagian a[aria-current] span{color:#d5e3e4}
+a.utama,a.kedua{text-decoration:none}
+.saklar{padding:12px 0}
+.salin{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:end;margin-bottom:22px}.salin>div{flex:0 1 340px}
+
+.samp>h2:first-child{margin-top:8px}
+
 /* Sampling */
 .samp{padding-block:18px 60px}
 .samp-ringkas{display:flex;flex-wrap:wrap;gap:6px 34px;align-items:baseline;margin:0 0 6px}
@@ -90,11 +101,12 @@ select:disabled,textarea:disabled{background:#e4ebea}
 .samp fieldset{display:block;margin:20px 0 26px}
 .samp legend{font-size:1.35rem}
 .pilih{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:0;padding:9px 0;max-width:70ch}
-.pilih input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--tua2)}.pilih b{font-weight:600}
+.pilih input{width:22px;height:22px;min-height:0;padding:0;margin:2px 0 0;flex:none;accent-color:var(--tua2)}.pilih b{font-weight:600}
 .kel{border:2px solid var(--garis);border-radius:6px;margin:14px 0;background:#fff}
-.kel-atas{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(150px,1fr) 110px minmax(130px,.8fr) auto;gap:4px 14px;align-items:end;background:var(--abu);padding:4px 16px 14px;border-radius:4px 4px 0 0}
-.kel-atas .alat{margin:0;padding:0;align-self:end}
-.jab{display:grid;grid-template-columns:minmax(0,1.3fr) 120px 90px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--garis)}
+.kel-atas{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(150px,1fr) minmax(110px,auto);gap:4px 14px;align-items:end;background:var(--abu);padding:4px 16px 14px;border-radius:4px 4px 0 0}
+.kel-atas h3{align-self:center;padding-top:14px}.kel-atas .alat{margin:0;padding:0;align-self:end}
+.jab{display:grid;grid-template-columns:minmax(0,1.3fr) 120px 90px minmax(0,1.2fr);gap:6px 14px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--garis)}
+.jab.atur-jab{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}.jab select{min-height:44px;padding-block:6px}
 .jab.kepala-jab{color:var(--redup);font-size:.92rem;padding-block:8px}
 .jab input{min-height:44px}
 .jab output{font:600 1.15rem var(--rambu)}
@@ -268,8 +280,8 @@ fieldset .kedua{justify-self:start}
   .dua{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:619px){
-  .kel-atas{grid-template-columns:1fr 1fr}.kel-atas>:first-child,.kel-atas .alat{grid-column:1/-1}
-  .jab{grid-template-columns:minmax(0,1fr) 84px 58px}.jab .capai{grid-column:1/3}.jab .alat{justify-self:end}.jab.kepala-jab>:nth-child(n+4){display:none}
+  .kel-atas{grid-template-columns:1fr 1fr}.kel-atas>:first-child,.kel-atas .alat,.kel-atas>:nth-last-child(2):nth-child(2):has(+.alat){grid-column:1/-1}.bagian{grid-template-columns:1fr 1fr}
+  .jab{grid-template-columns:minmax(0,1fr) 84px 58px}.jab .capai{grid-column:1/-1}.jab .alat{justify-self:end}.jab.kepala-jab>:nth-child(n+4){display:none}.jab.atur-jab{grid-template-columns:minmax(0,1fr) auto}.jab.atur-jab input{grid-column:1/-1}
   .soal>li,.baru>div{grid-template-columns:minmax(0,1fr)}
   body:not(.publik) .merek span{display:none}
   .atas{gap:4px}.atas nav{overflow-x:auto}.atas nav a{font-size:.92rem;padding:0 7px}

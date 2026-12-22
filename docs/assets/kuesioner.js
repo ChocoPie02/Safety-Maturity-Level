@@ -2,18 +2,13 @@
 // Alamat #k/<token> menentukan kuesioner dan site.
 {
   const SKALA = ['Sangat tidak setuju', 'Tidak setuju', 'Netral', 'Setuju', 'Sangat setuju'];
-  const UMUM = [
-    ['kelamin', 'Jenis kelamin', ['Laki-laki', 'Perempuan']],
-    ['pendidikan', 'Pendidikan terakhir', ['SD', 'SMP', 'SMA/SMK', 'D1-D3', 'S1/D4', 'S2 ke atas']],
-    ['masa', 'Masa kerja', ['Kurang dari 1 tahun', '1-3 tahun', '3-5 tahun', '5-10 tahun', 'Lebih dari 10 tahun']],
-    ['usia', 'Usia', ['Di bawah 21', '21-25', '26-30', '31-35', '36-40', '41-50', 'Di atas 50']],
-  ];
   const awal = () => ({ langkah: 'buka', no: 0, umum: {}, jawab: {} });
   let s, el, pindah, id, L;
-  const pakaiId = () => L.sampling?.kenal === 'id';
+  const pakaiId = () => L.setelan.kenal === 'id';
+  const jabatan = () => (L.setelan.jabatan ? L.setelan.kelompok.flatMap((k) => k.jabatan.map((j) => j.nama)).filter(Boolean) : []);
   const umum = () => [
-    ...(L.sampling && !pakaiId() ? [['jabatan', 'Jabatan', L.sampling.kelompok.flatMap((k) => k.jabatan.map((j) => j.nama))]] : []),
-    ...(L.departemen === undefined && !pakaiId() ? [['departemen', 'Departemen', master().departemen]] : []), ...L.umum];
+    ...(jabatan().length && !pakaiId() ? [['jabatan', 'Jabatan', jabatan()]] : []),
+    ...(L.departemen === undefined && !pakaiId() ? [['departemen', 'Departemen', master().departemen]] : []), ...DATA_UMUM.filter(([k]) => L.setelan.umum.includes(k))];
   const setelahKenal = () => (umum().length ? ke('umum') : ke('tanya', 0));
   const label = (q) => { const j = s.jawab[q.kode]; return j === undefined || j === '' ? (q.jenis === 'teks' ? 'Tidak diisi' : 'Belum dijawab') : q.jenis === 'skala' ? SKALA[j - 1] : j; };
   const catat = () => simpan.tulis('ks-' + id, s);
@@ -116,8 +111,8 @@
       const o = pakaiId() ? KARYAWAN.find((x) => x.id === s.orang) : null;
       if (pakaiId() && (!o || gudang.hadir(L.q).some((h) => h.id === o.id))) return ke('kenal');
       // Kehadiran dan jawaban disimpan terpisah, tanpa penghubung.
-      if (L.sampling) gudang.catatHadir(L.q, { jabatan: o ? o.jabatan : s.umum.jabatan, ...(o && { id: o.id }) });
-      if (!L.khusus) gudang.terima(L.q, { site: L.site, dep: L.departemen ?? (o ? o.dep : master().departemen.indexOf(s.umum.departemen)), bulan: 5, link: id, j: s.jawab });
+      if (o || jabatan().length) gudang.catatHadir(L.q, { jabatan: o ? o.jabatan : s.umum.jabatan, ...(o && { id: o.id }) });
+      if (!L.khusus) gudang.terima(L.q, { site: L.site, dep: L.departemen ?? (o ? o.dep : master().departemen.indexOf(s.umum.departemen)), bulan: 5, link: id, u: Object.fromEntries(L.setelan.umum.map((k) => [k, s.umum[k]])), j: s.jawab });
       s.jawab = {}; delete s.orang; ke('selesai');
     });
     $('[data-ulang]', el)?.addEventListener('click', () => { s = awal(); ke('buka'); });
@@ -133,10 +128,11 @@
       s = simpan.baca('ks-' + id, awal());
       if (l.batas && s.langkah !== 'selesai' && gudang.data(l.q).filter((r) => r.link === token).length >= l.batas) return tolak('Kuesioner sudah penuh', 'Jumlah jawaban untuk link ini sudah tercapai. Terima kasih atas kesediaan Anda.');
       const tanya = q.tanya.filter((x) => !x.mati);
-      L = { q: l.q, khusus: q.khusus, sampling: gudang.sampling(l.q), judul: q.khusus ? 'Kuesioner keselamatan pertambangan' : q.nama, site: l.site, departemen: l.dep, umum: q.khusus ? UMUM : [], tanya, menit: Math.max(1, Math.round(tanya.length * 0.35)) };
+      L = { q: l.q, khusus: q.khusus, setelan: gudang.setelan(l.q), judul: q.khusus ? 'Kuesioner keselamatan pertambangan' : q.nama, site: l.site, departemen: l.dep, tanya, menit: Math.max(1, Math.round(tanya.length * 0.35)) };
       if (!tanya.length) return tolak('Kuesioner belum siap', 'Belum ada pertanyaan yang bisa diisi. Coba lagi nanti.');
       if (s.no >= tanya.length || (s.langkah === 'periksa' && tanya.some((x) => x.jenis !== 'teks' && s.jawab[x.kode] === undefined))) s = awal();
       if (pakaiId() ? !s.orang && !['buka', 'kenal', 'selesai'].includes(s.langkah) : s.langkah === 'kenal') s.langkah = 'buka';
+      if (['tanya', 'periksa'].includes(s.langkah) && umum().some(([k, , o]) => !o.includes(s.umum[k]))) s.langkah = 'umum';
       gambar();
     },
     tutup() { clearTimeout(pindah); },

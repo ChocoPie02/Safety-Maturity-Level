@@ -11,7 +11,7 @@
   };
   const LEBAR = { 2: 'Sepertiga', 3: 'Setengah', 4: 'Dua pertiga', 6: 'Penuh' };
   const MIN = 5;
-  let el, mod, kues, semua, pilih = null, sunting = true, f = { site: '', dep: '' }, blok, geser = null;
+  let el, mod, kues, semua, pilih = null, sunting = true, f = { site: '', dep: '' }, blok, geser = null, kabari;
   const K = () => kues;
   const M = master;
   const skala = () => K().tanya.filter((q) => q.jenis === 'skala');
@@ -22,7 +22,7 @@
     return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
   };
   const muat = () => { kues = gudang.ambil(mod); semua = gudang.data(mod); blok = kues.blok; pilih = null; };
-  const catat = () => gudang.tulis(mod, kues);
+  const catat = () => { gudang.tulis(mod, kues); kabari?.(); };
   const namaQ = (q) => (!q || q === 'semua' ? 'Semua pertanyaan skala' : q === 'jumlah' ? 'Jumlah jawaban' : cari(q)?.teks ?? 'Pertanyaan sudah dihapus');
 
   const judul = (b) => b.judul || ({
@@ -88,14 +88,14 @@
     $('.papan', el).innerHTML = blok.length ? blok.map((b, i) => `<section class="blok l${b.lebar}${pilih === i ? ' dipilih' : ''}" data-b="${i}"${sunting ? ' draggable="true"' : ''}>
       <h3>${aman(judul(b))}</h3>${halangan(b, d) ? `<p class="kecil">${halangan(b, d)}</p>` : isi[b.jenis](b, d)}
       ${sunting ? `<div class="alat"><button type="button" data-pindah="-1"${i ? '' : ' disabled'}>Majukan</button><button type="button" data-pindah="1"${i < blok.length - 1 ? '' : ' disabled'}>Mundurkan</button><button type="button" data-pilih>Atur</button></div>` : ''}</section>`).join('')
-      : `<p class="kosong">${sunting ? 'Belum ada blok. Pilih satu dari daftar Tambah blok.' : 'Dashboard ini belum berisi blok.'}</p>`;
+      : `<p class="kosong">${sunting ? 'Belum ada blok. Pilih satu dari daftar Tambah blok.' : 'Dashboard ini belum berisi blok. Tambahkan lewat Ubah susunan.'}</p>`;
   };
   const panel = () => { const p = $('.panel', el); if (p) p.innerHTML = setelan(); };
   const gambar = () => {
     const m = M();
     el.innerHTML = `<div class="lebar susun">
-      <div class="susun-atas"><div><h2>${sunting ? 'Susun dashboard' : 'Dashboard'}</h2><p>${sunting ? 'Pilih blok, atur sumber datanya, lalu susun urutannya. Blok juga bisa digeser.' : 'Beginilah dashboard terlihat oleh pengguna yang punya izin.'}</p></div>
-        <button type="button" class="${sunting ? 'utama' : 'kedua'}" data-mode>${sunting ? 'Lihat hasil' : 'Kembali menyusun'}</button></div>
+      <div class="susun-atas"><div><h2>${sunting ? 'Susunan dashboard' : 'Dashboard'}</h2><p>${sunting ? 'Pilih blok, atur sumber datanya, lalu susun urutannya. Blok juga bisa digeser.' : 'Beginilah dashboard terlihat oleh pengguna yang punya izin.'}</p></div>
+        <a class="${sunting ? 'utama' : 'kedua'}" href="#q/${aman(mod)}/${sunting ? 'dashboard' : 'builder/dashboard'}">${sunting ? 'Lihat hasil' : 'Ubah susunan'}</a></div>
       <div class="saring-b">
         <div><label for="b-site">Site</label><select id="b-site">${opsi([['', 'Semua site'], ...m.site.map((x, i) => [i, x])], f.site)}</select></div>
         <div><label for="b-dep">Departemen</label><select id="b-dep">${opsi([['', 'Semua departemen'], ...m.departemen.map((x, i) => [i, x])], f.dep)}</select></div>
@@ -111,7 +111,6 @@
   const klik = (e) => {
     const t = e.target.closest('button'); if (!t) return;
     const i = +(t.closest('[data-b]')?.dataset.b ?? -1), D = t.dataset;
-    if ('mode' in D) { sunting = !sunting; pilih = null; gambar(); $('[data-mode]', el).focus(); }
     if (D.tambah) {
       const q = { angka: 'semua', tren: 'semua', sebaran: (K().tanya.find((x) => x.jenis === 'pilihan') ?? skala()[0])?.kode }[D.tambah];
       blok.push({ jenis: D.tambah, lebar: D.tambah === 'angka' ? 2 : 3, ...(q && { q }), ...(D.tambah === 'batang' && { per: 'pertanyaan' }), ...(D.tambah === 'tabel' && { per: 'site' }) });
@@ -129,7 +128,7 @@
   const PENDENGAR = { click: klik, input: ubah, dragstart: mulaiGeser, dragover: atasGeser, drop: jatuh, dragend: () => { geser = null; } };
 
   BAGIAN.builder = {
-    buka(e, id) { el = e; mod = id; f = { site: '', dep: '' }; sunting = true; muat(); gambar(); Object.entries(PENDENGAR).forEach(([k, fn]) => el.addEventListener(k, fn)); },
+    buka(e, id, susun, fn) { el = e; mod = id; f = { site: '', dep: '' }; sunting = !!susun; kabari = fn; muat(); gambar(); Object.entries(PENDENGAR).forEach(([k, fn]) => el.addEventListener(k, fn)); },
     tutup() { Object.entries(PENDENGAR).forEach(([k, fn]) => el.removeEventListener(k, fn)); },
   };
 }
