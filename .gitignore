@@ -1,0 +1,5 @@
+.env
+*.xlsx
+*.sql
+node_modules/
+vendor/
