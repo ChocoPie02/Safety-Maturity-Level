@@ -1,4 +1,13 @@
 // Data contoh untuk kuesioner umum. Semua jawaban dibuat acak oleh kode ini, bukan dari orang sungguhan.
+const BULAN = ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const JAWABAN = {};
+// q: kuesioner, site dan dep: urutan di data master, t: token acak di alamat
+const LINK_AWAL = [
+  { t: 'w7hq4mzk2p', q: 'sml', site: 0, batas: 134, buka: true },
+  { t: 'r3xv9tbn6c', q: 'training', site: 1, dep: 1, buka: true },
+  { t: 'f8dk5ygs4u', q: 'training', site: 0, buka: false },
+  { t: 'n2pj7wce9h', q: 'sotj', site: 0, buka: true },
+];
 window.MASTER = { nama: 'HSE Insight', site: ['Site Contoh A', 'Site Contoh B', 'Site Contoh C'], departemen: ['Produksi', 'Plant', 'HSE', 'Logistik'] };
 window.KUESIONER = {
   training: {
@@ -30,8 +39,8 @@ window.KUESIONER = {
 {
   let benih = 7;
   const acak = () => { benih = (benih * 16807) % 2147483647; return benih / 2147483647; };
-  for (const k of Object.values(KUESIONER)) {
-    k.data = Array.from({ length: 132 }, () => {
+  for (const [id, k] of Object.entries(KUESIONER)) {
+    JAWABAN[id] = Array.from({ length: 132 }, () => {
       const site = Math.floor(acak() ** 1.5 * 3), dep = Math.floor(acak() ** 1.3 * 4), bulan = Math.floor(acak() * 6), j = {};
       for (const q of k.tanya) {
         if (q.jenis === 'skala') j[q.kode] = Math.max(1, Math.min(5, Math.round(q.dasar - site * 0.3 + bulan * 0.08 + (acak() + acak() - 1) * 1.6)));

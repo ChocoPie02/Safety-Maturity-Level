@@ -1,4 +1,4 @@
-// Dashboard builder: blok siap pakai, bukan kanvas bebas. Susunan tersimpan di browser ini.
+// Dashboard builder untuk satu kuesioner: blok siap pakai, bukan kanvas bebas. Susunan tersimpan di browser ini.
 {
   const JENIS = {
     angka: ['Angka', 'Rata-rata atau jumlah jawaban'],
@@ -10,20 +10,20 @@
     teks: ['Teks', 'Catatan untuk pembaca'],
   };
   const LEBAR = { 2: 'Sepertiga', 3: 'Setengah', 4: 'Dua pertiga', 6: 'Penuh' };
-  const BULAN = ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], MIN = 5;
-  let el, mod = 'training', pilih = null, sunting = true, f = { site: '', dep: '' }, blok, geser = null;
-  const K = () => KUESIONER[mod];
-  const M = () => simpan.baca('master', MASTER);
+  const MIN = 5;
+  let el, mod, kues, semua, pilih = null, sunting = true, f = { site: '', dep: '' }, blok, geser = null;
+  const K = () => kues;
+  const M = master;
   const skala = () => K().tanya.filter((q) => q.jenis === 'skala');
   const cari = (k) => K().tanya.find((q) => q.kode === k);
-  const data = () => K().data.filter((r) => (f.site === '' || r.site === +f.site) && (f.dep === '' || r.dep === +f.dep));
+  const data = () => semua.filter((r) => (f.site === '' || r.site === +f.site) && (f.dep === '' || r.dep === +f.dep));
   const rata = (d, q) => {
-    const v = d.flatMap((r) => (!q || q === 'semua' ? skala().map((x) => r.j[x.kode]) : [r.j[q]]));
+    const v = d.flatMap((r) => (!q || q === 'semua' ? skala().map((x) => r.j[x.kode]) : [r.j[q]])).filter((x) => x !== undefined);
     return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
   };
-  const muat = () => { blok = simpan.baca('blok-' + mod, K().blok).map((b) => ({ ...b })); pilih = null; };
-  const catat = () => simpan.tulis('blok-' + mod, blok);
-  const namaQ = (q) => (!q || q === 'semua' ? 'Semua pertanyaan skala' : q === 'jumlah' ? 'Jumlah jawaban' : cari(q).teks);
+  const muat = () => { kues = gudang.ambil(mod); semua = gudang.data(mod); blok = kues.blok; pilih = null; };
+  const catat = () => gudang.tulis(mod, kues);
+  const namaQ = (q) => (!q || q === 'semua' ? 'Semua pertanyaan skala' : q === 'jumlah' ? 'Jumlah jawaban' : cari(q)?.teks ?? 'Pertanyaan sudah dihapus');
 
   const judul = (b) => b.judul || ({
     angka: b.q === 'jumlah' ? 'Jumlah jawaban' : b.q === 'semua' ? 'Nilai rata-rata' : namaQ(b.q),
@@ -36,11 +36,21 @@
     return { nama, n: g.length, v: g.length < MIN ? null : rata(g, 'semua') };
   }).filter((x) => x.n);
 
+  const angka1 = (v) => (v === null ? '-' : angka(v, 1));
+  // Alasan sebuah blok belum bisa ditampilkan, atau null jika bisa.
+  const halangan = (b, d) => {
+    if (b.jenis === 'teks') return null;
+    if (b.q && !['semua', 'jumlah'].includes(b.q) && !cari(b.q)) return 'Pertanyaan sumbernya sudah dihapus. Pilih sumber lain lewat Atur.';
+    if (b.jenis === 'sebaran' && !b.q) return 'Belum ada pertanyaan skala atau pilihan di kuesioner ini.';
+    if (b.q !== 'jumlah' && b.jenis !== 'sebaran' && !skala().length) return 'Blok ini perlu pertanyaan skala, dan kuesioner ini belum punya.';
+    return d.length < MIN ? 'Kurang dari 5 jawaban, jadi hasilnya tidak ditampilkan.' : null;
+  };
+
   const isi = {
-    angka: (b, d) => (b.q === 'jumlah' ? `<p class="besar">${d.length}</p><p class="kecil">jawaban masuk</p>` : `<p class="besar">${angka(rata(d, b.q), 2)}</p><p class="kecil">dari 5, ${d.length} jawaban</p>`),
+    angka: (b, d) => (b.q === 'jumlah' ? `<p class="besar">${d.length}</p><p class="kecil">jawaban masuk</p>` : `<p class="besar">${rata(d, b.q) === null ? '-' : angka(rata(d, b.q), 2)}</p><p class="kecil">dari 5, ${d.length} jawaban</p>`),
     batang: (b, d) => (b.per === 'pertanyaan' ? skala().map((q) => ({ nama: q.teks, v: rata(d, q.kode) })) : kelompok(d, b.per)).map((x) => garis(x.nama, x.v, 5, x.v && angka(x.v, 1))).join(''),
     sebaran: (b, d) => { const q = cari(b.q), o = q.jenis === 'skala' ? [1, 2, 3, 4, 5] : q.pilihan;
-      return o.map((x) => { const n = d.filter((r) => r.j[q.kode] === x).length; return garis(q.jenis === 'skala' ? `Skor ${x}` : x, n, d.length, n); }).join(''); },
+      return o.map((x) => { const n = d.filter((r) => r.j[q.kode] === x).length; return garis(q.jenis === 'skala' ? `Skor ${x}` : x, n, d.length, String(n)); }).join(''); },
     tren: (b, d) => {
       const t = BULAN.map((nama, i) => { const g = d.filter((r) => r.bulan === i); return { nama, v: g.length < MIN ? null : rata(g, b.q) }; });
       const x = (i) => 24 + i * 62, y = (v) => 128 - (v - 1) * 26, ada = t.map((p, i) => ({ ...p, i })).filter((p) => p.v !== null);
@@ -51,8 +61,8 @@
         ${ada.map((p) => `<circle cx="${x(p.i)}" cy="${y(p.v)}" r="5"/><text x="${x(p.i)}" y="${y(p.v) - 11}" text-anchor="middle" class="n">${angka(p.v, 1)}</text>`).join('')}
         ${BULAN.map((n, i) => `<text x="${x(i)}" y="152" text-anchor="middle">${n}</text>`).join('')}</svg>`;
     },
-    terlemah: (b, d) => `<ol class="lemah">${skala().map((q) => ({ q, v: rata(d, q.kode) })).sort((a, c) => a.v - c.v).slice(0, 3).map((x) => `<li><span>${x.q.teks}</span><b>${angka(x.v, 1)}</b></li>`).join('')}</ol>`,
-    tabel: (b, d) => `<table class="ringkas"><thead><tr><th>${b.per === 'site' ? 'Site' : 'Departemen'}</th><th>Jawaban</th><th>Nilai</th></tr></thead><tbody>${kelompok(d, b.per).map((x) => `<tr><td>${aman(x.nama)}</td><td>${x.v === null ? 'Kurang dari 5' : x.n}</td><td>${x.v === null ? '-' : angka(x.v, 1)}</td></tr>`).join('')}</tbody></table>`,
+    terlemah: (b, d) => `<ol class="lemah">${skala().map((q) => ({ q, v: rata(d, q.kode) })).filter((x) => x.v !== null).sort((a, c) => a.v - c.v).slice(0, 3).map((x) => `<li><span>${aman(x.q.teks)}</span><b>${angka(x.v, 1)}</b></li>`).join('')}</ol>`,
+    tabel: (b, d) => `<table class="ringkas"><thead><tr><th>${b.per === 'site' ? 'Site' : 'Departemen'}</th><th>Jawaban</th><th>Nilai</th></tr></thead><tbody>${kelompok(d, b.per).map((x) => `<tr><td>${aman(x.nama)}</td><td>${x.v === null ? 'Kurang dari 5' : x.n}</td><td>${angka1(x.v)}</td></tr>`).join('')}</tbody></table>`,
     teks: (b) => `<p class="bebas">${aman(b.isi || 'Tulis catatan lewat pengaturan blok.')}</p>`,
   };
 
@@ -76,7 +86,7 @@
   const papan = () => {
     const d = data();
     $('.papan', el).innerHTML = blok.length ? blok.map((b, i) => `<section class="blok l${b.lebar}${pilih === i ? ' dipilih' : ''}" data-b="${i}"${sunting ? ' draggable="true"' : ''}>
-      <h3>${aman(judul(b))}</h3>${b.jenis !== 'teks' && d.length < MIN ? '<p class="kecil">Kurang dari 5 jawaban, jadi hasilnya tidak ditampilkan.</p>' : isi[b.jenis](b, d)}
+      <h3>${aman(judul(b))}</h3>${halangan(b, d) ? `<p class="kecil">${halangan(b, d)}</p>` : isi[b.jenis](b, d)}
       ${sunting ? `<div class="alat"><button type="button" data-pindah="-1"${i ? '' : ' disabled'}>Majukan</button><button type="button" data-pindah="1"${i < blok.length - 1 ? '' : ' disabled'}>Mundurkan</button><button type="button" data-pilih>Atur</button></div>` : ''}</section>`).join('')
       : `<p class="kosong">${sunting ? 'Belum ada blok. Pilih satu dari daftar Tambah blok.' : 'Dashboard ini belum berisi blok.'}</p>`;
   };
@@ -84,16 +94,14 @@
   const gambar = () => {
     const m = M();
     el.innerHTML = `<div class="lebar susun">
-      <div class="susun-atas"><div><h1>Dashboard ${K().nama.toLowerCase()}</h1><p>${sunting ? 'Pilih blok, atur sumber datanya, lalu susun urutannya. Blok juga bisa digeser.' : 'Beginilah dashboard terlihat oleh pengguna yang punya izin.'}</p></div>
+      <div class="susun-atas"><div><h2>${sunting ? 'Susun dashboard' : 'Dashboard'}</h2><p>${sunting ? 'Pilih blok, atur sumber datanya, lalu susun urutannya. Blok juga bisa digeser.' : 'Beginilah dashboard terlihat oleh pengguna yang punya izin.'}</p></div>
         <button type="button" class="${sunting ? 'utama' : 'kedua'}" data-mode>${sunting ? 'Lihat hasil' : 'Kembali menyusun'}</button></div>
       <div class="saring-b">
-        <div><label for="b-mod">Kuesioner</label><select id="b-mod">${opsi(Object.entries(KUESIONER).map(([k, v]) => [k, v.nama]), mod)}</select></div>
         <div><label for="b-site">Site</label><select id="b-site">${opsi([['', 'Semua site'], ...m.site.map((x, i) => [i, x])], f.site)}</select></div>
         <div><label for="b-dep">Departemen</label><select id="b-dep">${opsi([['', 'Semua departemen'], ...m.departemen.map((x, i) => [i, x])], f.dep)}</select></div>
       </div>
       <div class="meja${sunting ? '' : ' tayang'}"><div class="papan"></div>${sunting ? '<aside class="panel" aria-label="Pengaturan blok"></aside>' : ''}</div></div>`;
     papan(); panel();
-    $('#b-mod', el).addEventListener('change', (e) => { mod = e.target.value; muat(); gambar(); $('#b-mod', el).focus(); });
     $('#b-site', el).addEventListener('change', (e) => { f.site = e.target.value; papan(); });
     $('#b-dep', el).addEventListener('change', (e) => { f.dep = e.target.value; papan(); });
   };
@@ -105,7 +113,7 @@
     const i = +(t.closest('[data-b]')?.dataset.b ?? -1), D = t.dataset;
     if ('mode' in D) { sunting = !sunting; pilih = null; gambar(); $('[data-mode]', el).focus(); }
     if (D.tambah) {
-      const q = { angka: 'semua', tren: 'semua', sebaran: K().tanya.find((x) => x.jenis === 'pilihan')?.kode }[D.tambah];
+      const q = { angka: 'semua', tren: 'semua', sebaran: (K().tanya.find((x) => x.jenis === 'pilihan') ?? skala()[0])?.kode }[D.tambah];
       blok.push({ jenis: D.tambah, lebar: D.tambah === 'angka' ? 2 : 3, ...(q && { q }), ...(D.tambah === 'batang' && { per: 'pertanyaan' }), ...(D.tambah === 'tabel' && { per: 'site' }) });
       pilih = blok.length - 1; catat(); papan(); panel(); $('.panel [data-atur]', el).focus({ preventScroll: true }); keSempit('.panel');
     }
@@ -120,9 +128,8 @@
   const jatuh = (e) => { const b = e.target.closest('[data-b]'); if (geser !== null && b) { e.preventDefault(); pindah(geser, +b.dataset.b); } geser = null; };
   const PENDENGAR = { click: klik, input: ubah, dragstart: mulaiGeser, dragover: atasGeser, drop: jatuh, dragend: () => { geser = null; } };
 
-  LAYAR.builder = {
-    judul: 'Dashboard builder',
-    buka(e) { el = e; f = { site: '', dep: '' }; sunting = true; muat(); gambar(); Object.entries(PENDENGAR).forEach(([k, fn]) => el.addEventListener(k, fn)); },
+  BAGIAN.builder = {
+    buka(e, id) { el = e; mod = id; f = { site: '', dep: '' }; sunting = true; muat(); gambar(); Object.entries(PENDENGAR).forEach(([k, fn]) => el.addEventListener(k, fn)); },
     tutup() { Object.entries(PENDENGAR).forEach(([k, fn]) => el.removeEventListener(k, fn)); },
   };
 }

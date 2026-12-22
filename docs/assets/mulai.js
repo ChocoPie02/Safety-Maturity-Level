@@ -1,28 +1,18 @@
-// Halaman depan dan pengalih layar berdasarkan alamat (#kuesioner/training, #dashboard, #builder, ...).
+// Pengalih layar. Hanya #k/<link> yang terbuka untuk umum; layar lain meminta login.
 {
-  LAYAR.beranda = {
-    judul: 'Contoh tampilan',
-    buka(el) {
-      const link = (h, n, t) => `<li><a href="#${h}"><strong>${n}</strong><span>${t}</span></a></li>`;
-      el.innerHTML = `<section class="depan"><div class="lebar">
-        <h1>Satu aplikasi untuk semua kuesioner HSE</h1>
-        <p>Coba setiap layar, lalu beri tahu apa yang ingin diubah. Di aplikasi jadi, responden hanya melihat kuesionernya, dan layar lain terbuka setelah login.</p>
-        <div class="pintu">
-          <section><h2>Responden</h2><ul>${link('kuesioner/sml', 'Kuesioner SML', 'Link untuk satu site')}${link('kuesioner/training', 'Evaluasi training', 'Link untuk satu site dan departemen')}</ul></section>
-          <section><h2>Tim HSE</h2><ul>${link('assessor', 'Penilaian assessor', 'Rubrik, catatan, dan foto')}${link('dashboard', 'Dashboard SML', 'Skor, titik lemah, dan prioritas')}</ul></section>
-          <section><h2>Admin</h2><ul>${link('builder', 'Dashboard builder', 'Susun dashboard dari blok')}${link('pengaturan', 'Pengaturan', 'Nama aplikasi, site, dan departemen')}</ul></section>
-        </div></div></section>`;
-    },
-  };
+  const PUBLIK = ['k', 'masuk'];
   let kini;
   const buka = () => {
-    const [h, sub] = location.hash.slice(1).split('/'), nama = Object.hasOwn(LAYAR, h) ? h : 'beranda';
+    const [h, a, b] = location.hash.slice(1).split('/');
+    let nama = Object.hasOwn(LAYAR, h) ? h : 'daftar';
+    if (!PUBLIK.includes(nama) && !sesi.masuk()) nama = 'masuk';
     kini?.tutup?.(); kini = LAYAR[nama];
-    document.body.dataset.layar = nama;
-    document.title = nama === 'beranda' ? 'Contoh tampilan HSE Insight' : `${kini.judul} - Contoh tampilan HSE Insight`;
-    $$('.atas nav a').forEach((a) => (a.hash === '#' + nama ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-    kini.buka($('#isi'), sub); scrollTo(0, 0);
+    document.body.dataset.layar = nama; document.body.classList.toggle('publik', PUBLIK.includes(nama));
+    document.title = nama === 'k' ? 'Kuesioner' : `${kini.judul} - contoh tampilan HSE Insight`;
+    $$('.atas nav a').forEach((x) => (x.hash === '#' + nama || (nama === 'q' && x.hash === '#daftar') ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+    kini.buka($('#isi'), a, b); scrollTo(0, 0);
   };
+  $('#keluar').onclick = () => { sesi.atur(false); location.hash === '#masuk' ? buka() : (location.hash = 'masuk'); };
   addEventListener('hashchange', buka);
   namai(); buka();
 }

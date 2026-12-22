@@ -1,5 +1,5 @@
 // Kuesioner responden: dibuka lewat link, satu pertanyaan per layar, periksa, kirim.
-// Alamat #kuesioner/<link> menentukan kuesioner dan site.
+// Alamat #k/<token> menentukan kuesioner dan site.
 {
   const SKALA = ['Sangat tidak setuju', 'Tidak setuju', 'Netral', 'Setuju', 'Sangat setuju'];
   const UMUM = [
@@ -8,14 +8,8 @@
     ['masa', 'Masa kerja', ['Kurang dari 1 tahun', '1-3 tahun', '3-5 tahun', '5-10 tahun', 'Lebih dari 10 tahun']],
     ['usia', 'Usia', ['Di bawah 21', '21-25', '26-30', '31-35', '36-40', '41-50', 'Di atas 50']],
   ];
-  const skala = (d) => d.map((q) => ({ jenis: 'skala', ...q }));
-  const LINK = {
-    sml: { judul: 'Kuesioner keselamatan pertambangan', site: 0, menit: 5, umum: UMUM, tanya: skala(SML_KS) },
-    training: { judul: 'Evaluasi training', site: 1, departemen: 1, menit: 2, umum: [], tanya: KUESIONER.training.tanya },
-  };
   const awal = () => ({ langkah: 'buka', no: 0, umum: {}, jawab: {} });
   let s, el, pindah, id, L;
-  const master = () => simpan.baca('master', MASTER);
   const umum = () => (L.departemen === undefined ? [['departemen', 'Departemen', master().departemen], ...L.umum] : L.umum);
   const label = (q) => { const j = s.jawab[q.kode]; return j === undefined || j === '' ? (q.jenis === 'teks' ? 'Tidak diisi' : 'Belum dijawab') : q.jenis === 'skala' ? SKALA[j - 1] : j; };
   const catat = () => simpan.tulis('ks-' + id, s);
@@ -24,7 +18,7 @@
 
   const bagian = {
     buka: () => `
-      <h1>${L.judul}</h1>
+      <h1>${aman(L.judul)}</h1>
       <p class="tempat">${aman([master().site[L.site], master().departemen[L.departemen]].filter(Boolean).join(', '))}</p>
       <p>${L.tanya.length} pertanyaan, sekitar ${L.menit} menit. Nama Anda tidak ditanyakan.</p>
       <p>Jawaban tersimpan di HP ini sampai Anda mengirimnya.</p>
@@ -43,7 +37,7 @@
       const isian = q.jenis === 'teks'
         ? `<label class="sr" for="teks">Jawaban Anda</label><textarea id="teks" rows="5" maxlength="1000" placeholder="Boleh dikosongkan">${aman(j || '')}</textarea>`
         : `<div class="skala" role="radiogroup" aria-label="Jawaban Anda">${(q.jenis === 'skala' ? SKALA : q.pilihan).map((t, i) => { const n = q.jenis === 'skala' ? i + 1 : t;
-          return `<button type="button" role="radio" aria-checked="${j === n}" data-n="${i + 1}">${q.jenis === 'skala' ? tangga(i + 1) : ''}<span>${t}</span></button>`; }).join('')}</div>`;
+          return `<button type="button" role="radio" aria-checked="${j === n}" data-n="${i + 1}">${q.jenis === 'skala' ? tangga(i + 1) : ''}<span>${aman(t)}</span></button>`; }).join('')}</div>`;
       return `
       <div class="maju"><span style="width:${((s.no + 1) / L.tanya.length) * 100}%"></span></div>
       <p class="hitung">Pertanyaan ${s.no + 1} dari ${L.tanya.length}</p>
@@ -96,16 +90,28 @@
     $('[data-mundur]', el)?.addEventListener('click', () => { clearTimeout(pindah); s.no ? ke('tanya', s.no - 1) : ke(umum().length ? 'umum' : 'buka'); });
     $('[data-maju]', el)?.addEventListener('click', () => { clearTimeout(pindah); maju(); });
     $$('[data-ubah]', el).forEach((b) => b.addEventListener('click', () => { s.dariPeriksa = true; ke('tanya', +b.dataset.ubah); }));
-    $('[data-kirim]', el)?.addEventListener('click', () => ke('selesai'));
+    $('[data-kirim]', el)?.addEventListener('click', () => {
+      if (!L.tanya.every((q) => q.jenis === 'teks' || s.jawab[q.kode] !== undefined)) return;
+      if (!L.khusus) gudang.terima(L.q, { site: L.site, dep: L.departemen ?? master().departemen.indexOf(s.umum.departemen), bulan: 5, link: id, j: s.jawab });
+      s.jawab = {}; ke('selesai');
+    });
     $('[data-ulang]', el)?.addEventListener('click', () => { s = awal(); ke('buka'); });
   };
 
-  LAYAR.kuesioner = {
+  const tolak = (judul, isi) => { el.innerHTML = `<div class="ponsel"><section class="ks"><h1>${judul}</h1><p>${isi}</p></section></div>`; };
+  LAYAR.k = {
     judul: 'Kuesioner',
-    buka(e, link = 'sml') {
-      el = e; id = link; L = LINK[link];
-      if (!L) { el.innerHTML = '<div class="ponsel"><section class="ks"><h1>Link ini tidak aktif</h1><p>Kuesioner sudah ditutup atau alamatnya salah. Minta link terbaru dari tim HSE di site Anda.</p></section></div>'; return; }
-      s = simpan.baca('ks-' + id, awal()); gambar();
+    buka(e, token) {
+      el = e; id = token;
+      const l = gudang.link().find((x) => x.t === token), q = l?.buka && gudang.ambil(l.q);
+      if (!q) return tolak('Link ini tidak aktif', 'Kuesioner sudah ditutup atau alamatnya salah. Minta link terbaru dari tim HSE di site Anda.');
+      s = simpan.baca('ks-' + id, awal());
+      if (l.batas && s.langkah !== 'selesai' && gudang.data(l.q).filter((r) => r.link === token).length >= l.batas) return tolak('Kuesioner sudah penuh', 'Jumlah jawaban untuk link ini sudah tercapai. Terima kasih atas kesediaan Anda.');
+      const tanya = q.tanya.filter((x) => !x.mati);
+      L = { q: l.q, khusus: q.khusus, judul: q.khusus ? 'Kuesioner keselamatan pertambangan' : q.nama, site: l.site, departemen: l.dep, umum: q.khusus ? UMUM : [], tanya, menit: Math.max(1, Math.round(tanya.length * 0.35)) };
+      if (!tanya.length) return tolak('Kuesioner belum siap', 'Belum ada pertanyaan yang bisa diisi. Coba lagi nanti.');
+      if (s.no >= tanya.length || (s.langkah === 'periksa' && tanya.some((x) => x.jenis !== 'teks' && s.jawab[x.kode] === undefined))) s = awal();
+      gambar();
     },
     tutup() { clearTimeout(pindah); },
   };

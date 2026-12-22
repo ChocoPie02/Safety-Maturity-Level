@@ -4,7 +4,7 @@
   const daftar = (k, judul, satu) => `<fieldset><legend>${judul}</legend>${m[k].map((x, i) => `<label class="sr" for="${k}${i}">${satu} ${i + 1}</label><input id="${k}${i}" data-k="${k}" data-i="${i}" maxlength="40" value="${aman(x)}">`).join('')}
     <button type="button" class="kedua" data-tambah="${k}">Tambah ${satu.toLowerCase()}</button></fieldset>`;
   const gambar = () => {
-    el.innerHTML = `<div class="lebar atur"><h1>Pengaturan</h1><p>Ubah nama di sini, lalu buka kuesioner atau dashboard builder. Nama barunya langsung dipakai di sana.</p>
+    el.innerHTML = `<div class="lebar atur"><h1>Pengaturan</h1><p>Ubah nama di sini, lalu buka kuesioner mana pun. Nama barunya langsung dipakai di link dan dashboard.</p>
       <form novalidate><label for="nama">Nama aplikasi</label><input id="nama" maxlength="24" value="${aman(m.nama)}">
       <div class="dua-daftar">${daftar('site', 'Site', 'Site')}${daftar('departemen', 'Departemen', 'Departemen')}</div>
       <p class="pesan" role="status"></p><div class="baris-tombol kiri"><button class="utama">Simpan perubahan</button><button type="button" class="kedua" data-awal>Kembalikan nama awal</button></div></form></div>`;
@@ -19,6 +19,6 @@
       simpan.tulis('master', m); namai(); $('.pesan', el).textContent = 'Perubahan tersimpan.';
     });
   };
-  window.namai = () => { $('.merek span').textContent = simpan.baca('master', MASTER).nama; };
-  LAYAR.pengaturan = { judul: 'Pengaturan', buka(e) { el = e; m = structuredClone(simpan.baca('master', MASTER)); gambar(); } };
+  window.namai = () => { $('.merek span').textContent = master().nama; };
+  LAYAR.pengaturan = { judul: 'Pengaturan', buka(e) { el = e; m = structuredClone(master()); gambar(); } };
 }

@@ -12,7 +12,7 @@
 
   const daftar = () => `
     <aside class="daftar">
-      <h1>Observasi lapangan</h1>
+      <h2>Observasi lapangan</h2>
       <p>${SESI.site}. ${jumlah()} dari ${SML_OBS.length} item selesai.</p>
       <div class="maju"><span style="width:${(jumlah() / SML_OBS.length) * 100}%"></span></div>
       <label for="lokasi">Lokasi observasi</label>
@@ -104,5 +104,5 @@
     '1.1.2': { skor: 4, na: false, catatan: 'Operator mengingatkan rekan yang belum memakai pelindung telinga.' },
   } });
 
-  LAYAR.assessor = { judul: 'Assessor', buka(e) { el = e; s = simpan.baca('obs', null) || awal(); gambar(); } };
+  BAGIAN.assessor = { judul: 'Assessor', buka(e) { el = e; s = simpan.baca('obs', null) || awal(); gambar(); } };
 }

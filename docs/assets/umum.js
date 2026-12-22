@@ -25,4 +25,5 @@ const tangga = (n) => `<svg class="tangga" viewBox="0 0 40 26" aria-hidden="true
 
 const chip = (l) => `<span class="chip"><i style="background:${l.warna}"></i>${l.nama}</span>`;
 
-const LAYAR = {};
+const LAYAR = {}; // layar menurut alamat
+const BAGIAN = {}; // isi tab yang dipakai di dalam halaman kuesioner

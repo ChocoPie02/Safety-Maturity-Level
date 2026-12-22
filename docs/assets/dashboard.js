@@ -97,14 +97,14 @@
       ${p.program ? `<h4>Program yang diusulkan</h4><p>${p.program}.</p>` : ''}`}`;
   };
 
-  LAYAR.dashboard = {
+  BAGIAN.dashboard = {
     judul: 'Dashboard',
     buka(e) {
       el = e;
       const l = levelDari(total), berikut = LEVEL[LEVEL.indexOf(l) + 1];
       el.innerHTML = `
       <section class="puncak"><div class="lebar">
-        <div class="kepala"><h1>Site Contoh A berada di tingkat ${l.nama}</h1>
+        <div class="kepala"><h2 class="utama-skor">Site Contoh A berada di tingkat ${l.nama}</h2>
         <p>${berikut ? `Perlu ${angka(berikut.dari - bulat2(total))} poin lagi untuk naik ke ${berikut.nama}.` : 'Tingkat tertinggi sudah tercapai.'} Penilaian penuh 2026, semua butir sudah lengkap.</p></div>
         <div id="profil"></div></div></section>
       <section class="lebar indikator"><h2>Empat indikator</h2>
