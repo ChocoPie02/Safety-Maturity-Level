@@ -1,4 +1,6 @@
-# Aplikasi penilaian Safety Maturity Level
+# HSE Insight
+
+Aplikasi kuesioner HSE, dengan Safety Maturity Level sebagai modul pertama.
 
 Repositori ini baru berisi contoh tampilan yang bisa diklik, di folder `docs/`. Semua angkanya karangan dan isian tidak dikirim ke mana pun.
 
