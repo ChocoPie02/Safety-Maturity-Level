@@ -12,6 +12,10 @@ const gudang = {
   terima(id, r) { simpan.tulis('kirim-' + id, [...simpan.baca('kirim-' + id, []), r]); },
   link: () => simpan.baca('link', LINK_AWAL),
   tulisLink(l) { simpan.tulis('link', l); },
+  sampling: (id) => simpan.baca('samp-' + id, SAMPLING_AWAL[id] ?? null),
+  tulisSampling(id, s) { simpan.tulis('samp-' + id, s); },
+  hadir: (id) => simpan.baca('hadir-' + id, []),
+  catatHadir(id, h) { simpan.tulis('hadir-' + id, [...simpan.baca('hadir-' + id, []), h]); },
   token: () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join(''),
 };
 const sesi = {

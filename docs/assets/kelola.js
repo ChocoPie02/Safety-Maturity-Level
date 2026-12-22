@@ -105,7 +105,7 @@
       <tbody>${akhir.map((r) => `<tr><td>${BULAN[r.bulan]}</td><td>${aman(m.site[r.site] ?? '-')}</td><td>${aman(m.departemen[r.dep] ?? '-')}</td>${q.tanya.map((x) => `<td>${aman(r.j[x.kode] ?? '-')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</div>`;
   };
 
-  const TAB = { pertanyaan: 'Pertanyaan', link: 'Link', jawaban: 'Jawaban', assessor: 'Penilaian assessor', dashboard: 'Dashboard' };
+  const TAB = { pertanyaan: 'Pertanyaan', link: 'Link', jawaban: 'Jawaban', sampling: 'Sampling', assessor: 'Penilaian assessor', dashboard: 'Dashboard' };
   let anak;
   LAYAR.q = {
     judul: 'Kuesioner',
@@ -120,6 +120,7 @@
       if (kini === 'pertanyaan') tabTanya(w, id);
       if (kini === 'link') tabLink(w, id);
       if (kini === 'jawaban') tabJawab(w, id);
+      if (kini === 'sampling') { anak = BAGIAN.sampling; anak.buka(w, id); }
       if (kini === 'assessor') { anak = BAGIAN.assessor; anak.buka(w); }
       if (kini === 'dashboard') { anak = q.khusus ? BAGIAN.dashboard : BAGIAN.builder; anak.buka(w, id); }
       $('.tab [aria-current]', el).scrollIntoView({ block: 'nearest', inline: 'center' });

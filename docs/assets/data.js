@@ -8,6 +8,22 @@ const LINK_AWAL = [
   { t: 'f8dk5ygs4u', q: 'training', site: 0, buka: false },
   { t: 'n2pj7wce9h', q: 'sotj', site: 0, buka: true },
 ];
+// Daftar karyawan karangan, untuk mencoba pengenalan dengan ID dan nama.
+const KARYAWAN = [
+  { id: '1001', nama: 'Budi Contoh', jabatan: 'Operator', dep: 0 },
+  { id: '1002', nama: 'Sari Contoh', jabatan: 'Foreman', dep: 1 },
+  { id: '1003', nama: 'Andi Contoh', jabatan: 'Admin', dep: 3 },
+  { id: '1004', nama: 'Dewi Contoh', jabatan: 'PJO', dep: 2 },
+];
+// cara: slovin (nilai = batas galat %), sensus, persen, jumlah, tanpa. isi = jawaban contoh yang sudah masuk.
+const SAMPLING_AWAL = {
+  sml: { kenal: 'id', kelompok: [
+    { nama: 'Pekerja', cara: 'slovin', nilai: 5, soal: 'Non Pengawas', jabatan: [{ nama: 'Operator', n: 140, isi: 71 }, { nama: 'Mekanik', n: 45, isi: 30 }, { nama: 'Crew', n: 15, isi: 6 }] },
+    { nama: 'Pengawas', cara: 'slovin', nilai: 5, soal: 'Pengawas', jabatan: [{ nama: 'Foreman', n: 14, isi: 14 }, { nama: 'Supervisor', n: 8, isi: 5 }] },
+    { nama: 'Staff', cara: 'slovin', nilai: 5, soal: 'Non Pengawas', jabatan: [{ nama: 'Admin', n: 12, isi: 9 }, { nama: 'Safety Officer', n: 6, isi: 6 }] },
+    { nama: 'Management', cara: 'sensus', nilai: 5, soal: 'Pengawas', jabatan: [{ nama: 'PJO', n: 1, isi: 0 }, { nama: 'Kepala Departemen', n: 4, isi: 3 }] },
+  ] },
+};
 window.MASTER = { nama: 'HSE Insight', site: ['Site Contoh A', 'Site Contoh B', 'Site Contoh C'], departemen: ['Produksi', 'Plant', 'HSE', 'Logistik'] };
 window.KUESIONER = {
   training: {
