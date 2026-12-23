@@ -30,3 +30,6 @@ Thumbs.db
 *.xlsx
 *.xls
 *.sql
+/public/css/filament
+/public/fonts/filament
+/public/js/filament

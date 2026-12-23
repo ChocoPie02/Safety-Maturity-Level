@@ -95,3 +95,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: tangkapan-layar, path: test-results, if-no-files-found: ignore }
+
+  codespaces:
+    name: Codespaces bisa dipasang
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx -y @devcontainers/cli@0.93 up --workspace-folder .
+      - name: Halaman login terbuka
+        run: |
+          npx -y @devcontainers/cli@0.93 exec --workspace-folder . bash -c \
+            'for i in $(seq 20); do curl -sf http://localhost:8000/masuk | grep -q "Kata sandi" && exit 0; sleep 2; done; cat /tmp/aplikasi.log; exit 1'
