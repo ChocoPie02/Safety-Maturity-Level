@@ -1,0 +1,13 @@
+{
+    "name": "HSE Insight",
+    "dockerComposeFile": "compose.yml",
+    "service": "aplikasi",
+    "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+    "features": { "ghcr.io/devcontainers/features/node:1": { "version": "22" } },
+    "forwardPorts": [8000],
+    "portsAttributes": { "8000": { "label": "HSE Insight", "onAutoForward": "openBrowser" } },
+    "otherPortsAttributes": { "onAutoForward": "ignore" },
+    "postCreateCommand": "bash .devcontainer/pasang.sh",
+    "postStartCommand": "bash .devcontainer/jalankan.sh",
+    "postAttachCommand": "cat /tmp/akun-contoh.txt 2>/dev/null || echo 'Jalankan: php artisan contoh:pasang'"
+}

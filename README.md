@@ -1,9 +1,30 @@
 # HSE Insight
 
-Aplikasi kuesioner HSE, dengan Safety Maturity Level sebagai modul pertama.
+Aplikasi kuesioner HSE, dengan Safety Maturity Level sebagai modul pertama. Dibuat dengan Laravel 13, Filament 5, dan PHP 8.4.
 
-Repositori ini baru berisi contoh tampilan yang bisa diklik, di folder `docs/`. Semua angkanya karangan dan isian tidak dikirim ke mana pun.
+Semua data di repositori ini karangan. Jangan pernah memasukkan daftar karyawan, jawaban responden, kata sandi, atau alamat server ke sini.
 
-Untuk membukanya di komputer sendiri: `python3 -m http.server --directory docs`, lalu buka `http://localhost:8000`.
+## Mencoba di Codespaces
 
-Huruf Barlow memakai lisensi SIL Open Font License (`docs/assets/fonts/LICENSE.txt`).
+1. Pilih **Code > Codespaces > Create codespace**.
+2. Tunggu sampai pemasangan selesai. Email dan kata sandi akun contoh tampil di terminal.
+3. Buka port 8000 dari tab **Ports**, lalu login. Biarkan port itu privat.
+
+Untuk mengganti kata sandi akun contoh: `php artisan contoh:pasang`.
+
+## Menjalankan uji
+
+| Perintah | Isi |
+| --- | --- |
+| `composer gaya` | Gaya kode |
+| `composer analisis` | Analisis kode |
+| `php artisan test` | Uji fungsi, memakai database MySQL `hse_uji` |
+| `UJI_SANDI=... npm run uji-layar` | Uji layar ukuran HP dan laptop, setelah `php artisan contoh:pasang --sandi=...` |
+
+Semuanya juga berjalan di GitHub Actions setiap ada perubahan.
+
+## Contoh tampilan
+
+Folder `docs/` berisi contoh tampilan yang bisa diklik dan dibuka lewat GitHub Pages. Isinya terpisah dari aplikasi.
+
+Huruf Barlow memakai lisensi SIL Open Font License (`public/huruf/LICENSE.txt`).

@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url('/huruf/barlow-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url('/huruf/barlow-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url('/huruf/barlow-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Semi Condensed'; font-weight: 600; font-display: swap; src: url('/huruf/barlow-semi-condensed-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Semi Condensed'; font-weight: 700; font-display: swap; src: url('/huruf/barlow-semi-condensed-latin-700-normal.woff2') format('woff2'); }
+
+/* Warna dari contoh tampilan. --utama diisi dari Pengaturan. */
+@theme {
+    --font-sans: Barlow, 'Segoe UI', sans-serif;
+    --font-rambu: 'Barlow Semi Condensed', Barlow, 'Arial Narrow', sans-serif;
+    --color-tinta: #14262a;
+    --color-redup: #51646a;
+    --color-kuning: #ffc20e;
+    --color-abu: #edf2f1;
+    --color-garis: #c9d4d3;
+    --color-bahaya: #b42318;
+    --color-tua: var(--utama, #0d3f49);
+    --color-tua2: color-mix(in oklab, var(--utama, #0d3f49), white 16%);
+}
+
+@layer base {
+    html { color-scheme: light; }
+    body { @apply flex min-h-dvh flex-col bg-white font-sans text-[17px] leading-normal text-tinta; }
+    h1, h2 { @apply font-rambu font-bold leading-[1.1] text-balance; }
+    h1 { font-size: clamp(1.9rem, 1.5rem + 1.9vw, 3rem); }
+    :focus-visible { outline: 3px solid var(--color-tua2); outline-offset: 2px; }
+}
+
+@layer components {
+    .isian { @apply min-h-[50px] w-full rounded-md border-2 border-[#7d9094] bg-white px-3 py-2.5; }
+    .isian:focus { border-color: var(--color-tua2); }
+    .tombol { @apply inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-md bg-kuning px-5 py-2.5 font-semibold text-tinta hover:bg-[#f0b400]; }
+    .menu { @apply flex min-h-[52px] cursor-pointer items-center border-y-4 border-transparent px-3 text-base text-white hover:bg-tua2 sm:px-4; }
+    .menu[aria-current] { @apply border-b-kuning font-semibold; }
+    .atas :focus-visible { outline-color: var(--color-kuning); outline-offset: -3px; }
+}

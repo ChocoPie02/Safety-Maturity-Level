@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'accepted' => ':attribute harus disetujui.',
+    'array' => ':attribute harus berupa daftar.',
+    'boolean' => ':attribute harus ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'date' => ':attribute bukan tanggal yang benar.',
+    'different' => ':attribute dan :other harus berbeda.',
+    'email' => ':attribute harus berupa alamat email yang benar.',
+    'exists' => ':attribute yang dipilih tidak ada.',
+    'file' => ':attribute harus berupa berkas.',
+    'image' => ':attribute harus berupa gambar.',
+    'in' => ':attribute yang dipilih tidak berlaku.',
+    'integer' => ':attribute harus berupa bilangan bulat.',
+    'max' => [
+        'array' => ':attribute paling banyak :max pilihan.',
+        'file' => ':attribute paling besar :max kilobita.',
+        'numeric' => ':attribute paling besar :max.',
+        'string' => ':attribute paling panjang :max karakter.',
+    ],
+    'mimes' => ':attribute harus berupa berkas: :values.',
+    'mimetypes' => ':attribute harus berupa berkas: :values.',
+    'min' => [
+        'array' => ':attribute paling sedikit :min pilihan.',
+        'file' => ':attribute paling kecil :min kilobita.',
+        'numeric' => ':attribute paling kecil :min.',
+        'string' => ':attribute paling pendek :min karakter.',
+    ],
+    'numeric' => ':attribute harus berupa angka.',
+    'regex' => 'Format :attribute tidak sesuai.',
+    'required' => ':attribute wajib diisi.',
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah dipakai.',
+    'uploaded' => ':attribute gagal diunggah.',
+    'password' => [
+        'letters' => ':attribute harus memuat huruf.',
+        'numbers' => ':attribute harus memuat angka.',
+    ],
+    'attributes' => ['email' => 'Email', 'password' => 'Kata sandi'],
+];
