@@ -18,9 +18,8 @@ const KARYAWAN = [
 // cara: slovin (nilai = batas galat %), sensus, persen, jumlah, tanpa. isi = jawaban contoh yang sudah masuk.
 const SETELAN_AWAL = {
   sml: { kenal: 'id', umum: ['kelamin', 'pendidikan', 'masa', 'usia'], jabatan: true, target: true, kelompok: [
-    { nama: 'Pekerja', cara: 'slovin', nilai: 5, soal: 'Non Pengawas', jabatan: [{ nama: 'Operator', n: 140, isi: 71 }, { nama: 'Mekanik', n: 45, isi: 30 }, { nama: 'Crew', n: 15, isi: 6 }] },
+    { nama: 'Pekerja', cara: 'slovin', nilai: 5, soal: 'Non Pengawas', jabatan: [{ nama: 'Operator', n: 140, isi: 71 }, { nama: 'Mekanik', n: 45, isi: 30 }, { nama: 'Crew', n: 15, isi: 6 }, { nama: 'Admin', n: 12, isi: 9 }, { nama: 'Safety Officer', n: 6, isi: 6 }] },
     { nama: 'Pengawas', cara: 'slovin', nilai: 5, soal: 'Pengawas', jabatan: [{ nama: 'Foreman', n: 14, isi: 14 }, { nama: 'Supervisor', n: 8, isi: 5 }] },
-    { nama: 'Staff', cara: 'slovin', nilai: 5, soal: 'Non Pengawas', jabatan: [{ nama: 'Admin', n: 12, isi: 9 }, { nama: 'Safety Officer', n: 6, isi: 6 }] },
     { nama: 'Management', cara: 'sensus', nilai: 5, soal: 'Pengawas', jabatan: [{ nama: 'PJO', n: 1, isi: 0 }, { nama: 'Kepala Departemen', n: 4, isi: 3 }] },
   ] },
 };

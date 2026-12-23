@@ -2,7 +2,7 @@
 {
   const CARA = { slovin: ['Slovin', 'Galat (%)', 1, 50], sensus: ['Semua orang'], persen: ['Persentase', 'Persen (%)', 1, 100], jumlah: ['Jumlah tetap', 'Jumlah orang', 1, 99999], tanpa: ['Tanpa target'] };
   const SOAL = ['Pengawas', 'Non Pengawas'];
-  const KELOMPOK = () => ['Pekerja', 'Pengawas', 'Staff', 'Management'].map((nama) => ({ nama, cara: 'slovin', nilai: 5, soal: 'Non Pengawas', jabatan: [] }));
+  const KELOMPOK = () => ['Pekerja', 'Pengawas', 'Management'].map((nama) => ({ nama, cara: 'slovin', nilai: 5, soal: 'Non Pengawas', jabatan: [] }));
   // Target kelompok dibagi menurut jumlah karyawan, lalu tiap jabatan dibulatkan ke atas, seperti lembar Cal. Sampling.
   window.targetJabatan = (k) => {
     const N = k.jabatan.reduce((a, j) => a + j.n, 0), v = k.nilai / 100;
