@@ -10,5 +10,5 @@
     "otherPortsAttributes": { "onAutoForward": "ignore" },
     "postCreateCommand": "bash .devcontainer/pasang.sh",
     "postStartCommand": "bash .devcontainer/jalankan.sh",
-    "postAttachCommand": "cat /tmp/akun-contoh.txt 2>/dev/null || echo 'Jalankan: php artisan contoh:pasang'"
+    "postAttachCommand": "bash .devcontainer/jalankan.sh"
 }

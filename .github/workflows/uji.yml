@@ -103,7 +103,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npx -y @devcontainers/cli@0.93 up --workspace-folder .
-      - name: Halaman login terbuka
+      - name: Halaman login terbuka, juga setelah aplikasi mati
         run: |
-          npx -y @devcontainers/cli@0.93 exec --workspace-folder . bash -c \
-            'for i in $(seq 20); do curl -sf http://localhost:8000/masuk | grep -q "Kata sandi" && exit 0; sleep 2; done; cat /tmp/aplikasi.log; exit 1'
+          jalan() { npx -y @devcontainers/cli@0.93 exec --workspace-folder . bash -c "$1"; }
+          jalan 'curl -sf http://localhost:8000/masuk | grep -q "Kata sandi"'
+          jalan 'pkill -f "[S] 0.0.0.0:8000"; sleep 1; ! curl -sf http://localhost:8000/masuk'
+          jalan 'bash .devcontainer/jalankan.sh > /dev/null'
+          jalan 'sleep 5; curl -sf http://localhost:8000/masuk | grep -q "Kata sandi"'
