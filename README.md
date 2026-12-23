@@ -10,6 +10,8 @@ Semua data di repositori ini karangan. Jangan pernah memasukkan daftar karyawan,
 2. Tunggu sampai pemasangan selesai. Email dan kata sandi akun contoh tampil di terminal.
 3. Buka port 8000 dari tab **Ports**, lalu login. Biarkan port itu privat, dan buka di tab browser biasa, bukan di pratinjau dalam editor.
 
+Setelah ada versi baru, jalankan `git pull && bash .devcontainer/jalankan.sh`. Paket, tampilan, dan tabelnya disesuaikan otomatis, dan kata sandi akun contoh diganti.
+
 Jika halamannya kosong atau tidak terbuka, jalankan `bash .devcontainer/jalankan.sh` di terminal.
 
 Untuk mengganti kata sandi akun contoh: `php artisan contoh:pasang`.

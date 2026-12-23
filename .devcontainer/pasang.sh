@@ -11,3 +11,4 @@ npm run build
 php artisan storage:link --force
 php artisan migrate --force
 php artisan contoh:pasang | tee /tmp/akun-contoh.txt
+git rev-parse HEAD > storage/.terpasang 2>/dev/null || true

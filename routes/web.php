@@ -2,6 +2,7 @@
 
 use App\Enums\Peran;
 use App\Http\Controllers\HasilController;
+use App\Http\Controllers\IsiController;
 use App\Http\Controllers\MasukController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/keluar', [MasukController::class, 'keluar'])->name('keluar');
     Route::get('/hasil', [HasilController::class, 'daftar'])->name('hasil');
     Route::get('/hasil/{modul:slug}', [HasilController::class, 'modul'])->name('hasil.modul');
+    Route::get('/pratinjau/{kuesioner}', [IsiController::class, 'pratinjau'])->name('pratinjau');
     Route::view('/kerja', 'kerja')->name('kerja')
         ->middleware('role:'.implode('|', [Peran::Assessor->value, Peran::SiteAdmin->value, Peran::SuperAdmin->value]));
 });

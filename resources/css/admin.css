@@ -1,0 +1,45 @@
+/* Halaman Builder di dalam panel admin. */
+:root { --b-garis: #d5dedd; --b-abu: #edf2f1; --b-redup: #51646a; --b-tua: var(--primary-700); }
+.b-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; align-items: center; }
+.b-nav > button:not(.fi-link) { display: block; text-align: left; min-height: 60px; padding: 9px 13px 10px; background: var(--b-abu); border-radius: 6px; line-height: 1.35; cursor: pointer; }
+.b-nav > button:not(.fi-link):hover { background: #dfe8e6; }
+.b-nav b { display: block; font-size: 1.08rem; font-weight: 600; }
+.b-nav span { color: var(--b-redup); font-size: .92rem; }
+.b-nav > button[aria-current] { background: var(--b-tua) !important; color: #fff; }
+.b-nav > button[aria-current] span { color: #e3ecec; }
+.b-judul { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 24px; }
+.b-judul h2 { font-size: 1.4rem; font-weight: 700; }
+.b-judul p, .b-kecil { color: var(--b-redup); }
+.b-kecil { font-size: .95rem; margin-top: 4px; }
+.b-kotak { background: #fff; border: 1px solid var(--b-garis); border-radius: 6px; margin-bottom: 18px; }
+.b-kotak > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; align-items: center; padding: 10px 16px; background: var(--b-abu); border-radius: 6px 6px 0 0; }
+.b-kotak h3 { font-weight: 600; font-size: 1.12rem; }
+.b-kotak > footer { padding: 12px 16px; }
+.b-soal > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 11px 16px; border-bottom: 1px solid var(--b-garis); background: #fff; }
+.b-soal strong { display: block; font-weight: 600; line-height: 1.4; }
+.b-soal div > span { display: block; color: var(--b-redup); font-size: .92rem; overflow-wrap: anywhere; }
+.b-soal .mati strong { color: var(--b-redup); }
+.b-pegang { cursor: grab; color: #90a2a5; font-size: 1.3rem; user-select: none; }
+.b-kosong { padding: 22px 16px; color: var(--b-redup); }
+.b-alat { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: center; }
+.b-alat > button:not(.fi-link) { min-height: 40px; color: var(--b-tua); font-weight: 500; font-size: .875rem; cursor: pointer; }
+.b-alat > button:not(.fi-link):hover { text-decoration: underline; }
+.b-alat > button:disabled { opacity: .4; cursor: default; text-decoration: none; }
+.b-hp { display: block; width: 100%; max-width: 390px; height: min(700px, 70vh); margin-inline: auto; border: 8px solid #14262a; border-radius: 22px; background: #fff; }
+.b-riwayat { display: grid; gap: 16px; }
+.b-riwayat p { white-space: pre-line; }
+.b-riwayat del { color: var(--b-redup); }
+.b-qr { text-align: center; }
+.b-qr-gambar svg { width: 100%; max-width: 300px; margin-inline: auto; background: #fff; }
+.b-qr p { overflow-wrap: anywhere; margin-block: 8px; }
+.b-qr .b-alat { justify-content: center; }
+.b-cetak { position: fixed; inset: auto 0 0 auto; width: 0; height: 0; border: 0; }
+.b-gulir { overflow-x: auto; }
+.b-tabel { width: 100%; font-size: .95rem; }
+.b-tabel :is(th, td) { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--b-garis); }
+.b-tabel th { font-weight: 600; }
+@media (max-width: 767px) {
+    .b-nav { grid-template-columns: 1fr 1fr; }
+    .b-soal > li { grid-template-columns: auto minmax(0, 1fr); }
+    .b-soal .b-alat { grid-column: 1 / -1; }
+}

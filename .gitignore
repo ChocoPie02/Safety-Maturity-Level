@@ -30,6 +30,7 @@ Thumbs.db
 *.xlsx
 *.xls
 *.sql
-/public/css/filament
+/public/css
 /public/fonts/filament
-/public/js/filament
+/public/js
+/storage/.terpasang

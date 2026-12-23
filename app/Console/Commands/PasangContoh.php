@@ -9,6 +9,7 @@ use App\Models\Site;
 use App\Models\User;
 use Database\Seeders\ContohSeeder;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\KuesionerContohSeeder;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -28,6 +29,7 @@ class PasangContoh extends Command
 
         $this->callSilently('db:seed', ['--class' => DatabaseSeeder::class]);
         $this->callSilently('db:seed', ['--class' => ContohSeeder::class]);
+        $this->callSilently('db:seed', ['--class' => KuesionerContohSeeder::class]);
 
         $site = Site::query()->where('name', 'Site Contoh A')->firstOrFail();
         $sml = Module::query()->where('slug', 'sml')->firstOrFail();
