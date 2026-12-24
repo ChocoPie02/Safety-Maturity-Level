@@ -96,6 +96,37 @@ jobs:
         if: always()
         with: { name: tangkapan-layar, path: test-results, if-no-files-found: ignore }
 
+  paket:
+    name: Paket bisa dipasang dan menahan beban
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: *mysql
+    env: { APLIKASI: /tmp/server/web, DATA: /tmp/server/data, PHP: php }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: bash pasang/buat-paket.sh v0.0.1 /tmp/paket
+      - name: Pasang dari awal, lalu perbarui
+        run: |
+          mkdir -p /tmp/server; paket=/tmp/paket/hse-insight-v0.0.1.tar.gz
+          bash pasang/pasang.sh $paket
+          sed -i 's|^APP_URL=.*|APP_URL=https://uji.test|; s|^DB_DATABASE=.*|DB_DATABASE=hse_uji|; s|^DB_USERNAME=.*|DB_USERNAME=root|; s|^DB_PASSWORD=.*|DB_PASSWORD=uji|' $DATA/.env
+          bash pasang/pasang.sh $paket
+          bash $APLIKASI/pasang/pasang.sh $paket
+      - name: Cadangan bisa dipulihkan
+        run: |
+          mysql -h127.0.0.1 -uroot -puji -e 'create database hse_coba'
+          bash $APLIKASI/pasang/pulihkan.sh "$(ls -d $DATA/cadangan/20* | tail -1)" --coba hse_coba
+      - name: 200 responden dalam 20 detik
+        run: |
+          cd $APLIKASI
+          php artisan tinker --execute='$s = App\Models\Site::create(["name" => "Uji"]); $d = App\Models\Department::create(["name" => "Uji"]); $m = App\Models\Module::create(["slug" => "beban", "name" => "Beban"]); $k = App\Models\Kuesioner::buat(["module_id" => $m->id, "name" => "Beban"]); foreach (range(1, 20) as $i) $k->sections()->first()->fields()->create(["name" => "Soal $i", "type" => "skala", "ordering" => $i]); file_put_contents("/tmp/token", $k->links()->create(["site_id" => $s->id, "department_id" => $d->id])->token);'
+          PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --port=8123 --no-reload > /dev/null 2>&1 &
+          sleep 3; node $GITHUB_WORKSPACE/tests/beban/kirim.mjs "http://127.0.0.1:8123/k/$(cat /tmp/token)" 200 20
+
   codespaces:
     name: Codespaces bisa dipasang
     runs-on: ubuntu-latest

@@ -29,10 +29,10 @@
 }
 
 @layer components {
-    .isian { @apply min-h-[50px] w-full rounded-md border-2 border-[#7d9094] bg-white px-3 py-2.5; }
+    .isian { @apply min-h-[50px] w-full min-w-0 rounded-md border-2 border-[#7d9094] bg-white px-3 py-2.5; }
     .isian:focus { border-color: var(--color-tua2); }
     .tombol { @apply inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-md bg-kuning px-5 py-2.5 font-semibold text-tinta hover:bg-[#f0b400]; }
-    .menu { @apply flex min-h-[52px] cursor-pointer items-center border-y-4 border-transparent px-3 text-base text-white hover:bg-tua2 sm:px-4; }
+    .menu { @apply flex min-h-[52px] cursor-pointer items-center border-y-4 border-transparent px-2 text-base text-white hover:bg-tua2 sm:px-4; }
     .menu[aria-current] { @apply border-b-kuning font-semibold; }
     .atas :focus-visible { outline-color: var(--color-kuning); outline-offset: -3px; }
 }

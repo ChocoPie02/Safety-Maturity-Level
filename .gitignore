@@ -34,3 +34,5 @@ Thumbs.db
 /public/fonts/filament
 /public/js
 /storage/.terpasang
+*.tar.gz
+*.tar.gz.sha256

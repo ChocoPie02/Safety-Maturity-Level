@@ -25,7 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('beranda'));
         $middleware->alias(['role' => RoleMiddleware::class]);
-        $middleware->trustProxies(at: env('PROKSI_TEPERCAYA') ?: null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReport(KirimanDitolak::class);

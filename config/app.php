@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'Asia/Makassar',
 
+    // Alamat proksi yang boleh meneruskan alamat asli pengunjung.
+    'proksi_tepercaya' => env('PROKSI_TEPERCAYA'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

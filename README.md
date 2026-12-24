@@ -27,6 +27,10 @@ Untuk mengganti kata sandi akun contoh: `php artisan contoh:pasang`.
 
 Semuanya juga berjalan di GitHub Actions setiap ada perubahan.
 
+## Panduan
+
+[Admin](panduan/admin.md), [assessor](panduan/assessor.md), [responden](panduan/responden.md), [pemasangan di CloudPanel](panduan/pemasangan-cloudpanel.md), dan [pemeliharaan](panduan/pemeliharaan.md).
+
 ## Contoh tampilan
 
 Folder `docs/` berisi contoh tampilan yang bisa diklik dan dibuka lewat GitHub Pages. Isinya terpisah dari aplikasi.

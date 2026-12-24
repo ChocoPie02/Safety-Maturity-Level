@@ -1,0 +1,23 @@
+name: Paket rilis
+
+# Membuat paket siap pasang saat ada tanda versi baru. Tidak pernah memasangnya ke server.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: bash pasang/buat-paket.sh "$GITHUB_REF_NAME" hasil
+      - run: gh release create "$GITHUB_REF_NAME" hasil/* --title "$GITHUB_REF_NAME" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}' }
