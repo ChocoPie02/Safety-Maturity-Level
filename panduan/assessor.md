@@ -5,9 +5,9 @@
 3. Baca rubriknya, lalu pilih skor 1 sampai 5. Isian tersimpan sendiri.
 4. Lengkapi buktinya. Butir yang belum lengkap ditandai dan belum dihitung.
    - FGD dan wawancara: skor 4 dan 5 perlu justifikasi.
-   - Tinjauan dokumen: skor 4 dan 5 perlu dokumen.
+   - Tinjauan dokumen dan analisa: skor 4 dan 5 perlu dokumen.
    - Observasi: isi lokasi. Foto boleh ditambahkan.
-5. Untuk FGD, wawancara, observasi, dan pengujian, tekan **Kirim** setelah selesai. Tinjauan dokumen dan analisa diisi bersama tim, jadi tidak perlu dikirim.
+5. Untuk FGD, wawancara, observasi, dan pengujian, tekan tombol **Kirim** (misalnya **Kirim Wawancara**) setelah selesai. Tinjauan dokumen dan analisa diisi bersama tim, jadi tidak perlu dikirim.
 
 ## Saat tidak ada sinyal
 
