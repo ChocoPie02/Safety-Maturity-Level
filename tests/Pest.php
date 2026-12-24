@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\IzinModul;
 use App\Enums\JenisPeriode;
 use App\Enums\Peran;
 use App\Models\AssessmentPeriod;
@@ -7,12 +8,14 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Indicator;
 use App\Models\Kuesioner;
+use App\Models\Module;
 use App\Models\Position;
 use App\Models\Site;
 use App\Models\User;
 use App\Penilaian\AlurPeriode;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->beforeEach(fn () => $this->seed(DatabaseSeeder::class))->in('Feature');
@@ -63,4 +66,10 @@ function periodeSml(Site $site, ?array $indikator = null, bool $buka = true): As
     }
 
     return $p;
+}
+
+/** Izin melihat dashboard SML, yang diperlukan assessor dan pembaca dashboard. */
+function izinSml(): Permission
+{
+    return Permission::findOrCreate(IzinModul::LihatDashboard->untuk(Module::query()->where('slug', 'sml')->firstOrFail()));
 }

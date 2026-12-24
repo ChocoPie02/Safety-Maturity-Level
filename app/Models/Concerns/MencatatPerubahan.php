@@ -36,7 +36,7 @@ trait MencatatPerubahan
 
     private function catat(string $kolom, mixed $lama, mixed $baru): void
     {
-        $teks = fn (mixed $x): ?string => is_bool($x) ? ($x ? 'Ya' : 'Tidak') : ($x === null ? null : (string) $x);
+        $teks = fn (mixed $x): ?string => is_bool($x) ? ($x ? 'Ya' : 'Tidak') : (is_array($x) ? json_encode($x, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : ($x === null ? null : (string) $x));
         $this->perubahan()->create([
             'judul' => mb_substr($this->judulPerubahan(), 0, 255), 'user_id' => auth()->id(),
             'kolom' => $kolom, 'lama' => $teks($lama), 'baru' => $teks($baru),

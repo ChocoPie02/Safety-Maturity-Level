@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\IzinModul;
+use App\Enums\Peran;
 use App\Enums\StatusPeriode;
 use App\Models\AssessmentPeriod;
 use App\Models\Module;
@@ -31,6 +32,18 @@ class AssessmentPeriodPolicy
     public function update(User $user, AssessmentPeriod $p): bool
     {
         return $this->view($user, $p);
+    }
+
+    /** Membaca isian assessor. Pembaca dashboard hanya melihat hasil yang sudah terbit. */
+    public function lihatIsian(User $user, AssessmentPeriod $p): bool
+    {
+        return $user->peran() !== Peran::Viewer && AssessmentPeriod::query()->untuk($user)->whereKey($p->id)->exists();
+    }
+
+    /** Mengisi penilaian: assessor dan admin, selama periodenya dibuka. */
+    public function isi(User $user, AssessmentPeriod $p): bool
+    {
+        return $p->terbuka() && $this->lihatIsian($user, $p);
     }
 
     /** Membuka lagi periode yang sudah ditutup. */

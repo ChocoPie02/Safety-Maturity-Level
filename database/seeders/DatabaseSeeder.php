@@ -14,6 +14,6 @@ class DatabaseSeeder extends Seeder
         foreach (Peran::cases() as $peran) {
             Role::findOrCreate($peran->value);
         }
-        $this->call([SmlMasterSeeder::class, KuesionerSmlSeeder::class]);
+        $this->call([SmlMasterSeeder::class, AturanOtomatisSeeder::class, KuesionerSmlSeeder::class]);
     }
 }

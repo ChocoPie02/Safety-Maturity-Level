@@ -33,6 +33,23 @@
         @endforelse
     </section>
 
+    @if ($p->status !== App\Enums\StatusPeriode::Draf)
+        <section class="b-kotak">
+            <header><h3>Kemajuan penilaian</h3><div class="b-alat"><a class="fi-link" href="{{ route('kerja.periode', $p) }}">Buka tempat kerja assessor</a></div></header>
+            <dl class="b-data">
+                @foreach ($this->kemajuan() as $nama => $k)<div><dt>{{ $nama }}</dt><dd>{{ $k['terisi'] }} dari {{ $k['total'] }} item</dd></div>@endforeach
+            </dl>
+        </section>
+        <section class="b-kotak">
+            <header><h3>Latihan menyamakan persepsi</h3><div class="b-alat">{{ $this->buatLatihanAction }}</div></header>
+            @forelse ($p->latihan()->with(['a', 'b', 'isian'])->get() as $l)
+                <div class="b-butir"><h4><a class="fi-link" href="{{ route('kerja.latihan', $l) }}">{{ $l->nama }}</a></h4><p class="b-kecil">{{ $l->a->name }} dan {{ $l->b->name }}, {{ count($l->butir) }} butir. {{ $l->selesai() ? 'Selesai.' : 'Belum selesai.' }}</p></div>
+            @empty
+                <p class="b-kosong">Belum ada latihan.</p>
+            @endforelse
+        </section>
+    @endif
+
     <section class="b-kotak">
         <header><h3>Riwayat</h3></header>
         @foreach ($p->catatan()->with('user')->limit(50)->get() as $c)

@@ -1,4 +1,4 @@
-@props(['judul', 'tamu' => false])
+@props(['judul', 'tamu' => false, 'lebar' => false])
 @php
     $nama = \App\Support\Pengaturan::ambil('nama_aplikasi');
     $logo = \App\Support\Pengaturan::alamatLogo();
@@ -11,7 +11,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ $judul }} - {{ $nama }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite('resources/css/app.css')
+    {{ $kepala ?? '' }}
 </head>
 <body>
 <header class="atas flex items-center justify-between gap-3 bg-tua px-3 text-white sm:px-10">
@@ -26,7 +28,7 @@
     @unless ($tamu)
         <nav aria-label="Menu utama" class="flex">
             @if ($pengguna->peran() !== \App\Enums\Peran::Viewer)
-                <a class="menu" href="{{ route('kerja') }}" @if (request()->routeIs('kerja')) aria-current="page" @endif>Penilaian</a>
+                <a class="menu" href="{{ route('kerja') }}" @if (request()->routeIs('kerja*')) aria-current="page" @endif>Penilaian</a>
             @endif
             <a class="menu" href="{{ route('hasil') }}" @if (request()->routeIs('hasil*')) aria-current="page" @endif>Dashboard</a>
             @if ($pengguna->admin())
@@ -36,6 +38,10 @@
         </nav>
     @endunless
 </header>
-<main class="mx-auto w-full max-w-[1160px] flex-1 px-4 py-8 sm:px-10">{{ $slot }}</main>
+<main @class(['w-full flex-1', 'mx-auto max-w-[1160px] px-4 py-8 sm:px-10' => ! $lebar])>
+    @if (session('kabar'))<p class="kabar mb-5" role="status">{{ session('kabar') }}</p>@endif
+    @if (! $tamu && $errors->any())<div class="kabar salah mb-5" role="alert">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
+    {{ $slot }}
+</main>
 </body>
 </html>

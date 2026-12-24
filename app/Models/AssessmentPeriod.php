@@ -85,6 +85,18 @@ class AssessmentPeriod extends Model
         return $this->hasMany(ShareLink::class, 'period_id');
     }
 
+    /** @return HasMany<AssessmentSession, $this> */
+    public function isian(): HasMany
+    {
+        return $this->hasMany(AssessmentSession::class, 'period_id');
+    }
+
+    /** @return HasMany<Calibration, $this> */
+    public function latihan(): HasMany
+    {
+        return $this->hasMany(Calibration::class, 'period_id')->latest('id');
+    }
+
     /** @return HasMany<PeriodLog, $this> */
     public function catatan(): HasMany
     {

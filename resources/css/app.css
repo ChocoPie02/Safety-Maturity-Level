@@ -36,3 +36,96 @@
     .menu[aria-current] { @apply border-b-kuning font-semibold; }
     .atas :focus-visible { outline-color: var(--color-kuning); outline-offset: -3px; }
 }
+
+/* Tempat kerja assessor dan hasil */
+@layer components {
+    .tautan { @apply inline-flex min-h-11 cursor-pointer items-center text-left text-tua2 underline underline-offset-3; }
+    .kedua { @apply inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-md border-2 border-tua bg-white px-5 py-2.5 font-semibold text-tua hover:bg-abu; }
+    .kedua:disabled, .tombol:disabled { @apply cursor-default opacity-50; }
+    .kabar { @apply rounded-md bg-abu px-4 py-3; }
+    .kabar.salah, .pesan { @apply font-semibold text-bahaya; }
+    .cap { @apply ml-1 rounded-sm border border-redup px-1.5 text-[.9rem] text-redup; }
+    .pilih-metode { @apply block w-full min-w-[168px] cursor-pointer sm:w-auto rounded-md border-2 border-garis bg-white px-3.5 py-2 text-left; }
+    .pilih-metode:not(:disabled):hover { border-color: var(--color-tua2); }
+    .pilih-metode:disabled { @apply cursor-default; }
+    .pilih-metode strong { @apply block font-semibold; }
+    .pilih-metode span { @apply text-[.95rem] text-redup; }
+    .maju { @apply mt-2 h-2 overflow-hidden rounded-sm bg-garis; }
+    .maju span { @apply block h-full bg-tua2; width: 0; }
+
+    .tabel { @apply w-full border-collapse; font-variant-numeric: tabular-nums; }
+    .tabel :is(th, td) { @apply border-b border-garis px-2.5 py-2.5 text-left align-top font-normal; }
+    .tabel thead th { @apply text-[.95rem] font-medium text-redup; }
+    .tabel .beda { @apply bg-[#fff6da]; }
+    .smkp .isian { @apply w-[7.5rem]; }
+    .isian[aria-invalid] { border-color: var(--color-bahaya); }
+
+    .kerja { @apply grid min-h-full items-stretch lg:grid-cols-[minmax(320px,390px)_minmax(0,1fr)]; }
+    .daftar { @apply bg-abu px-4 pt-5 pb-8 sm:px-8; }
+    .daftar label { @apply mt-3 mb-1 block font-semibold; }
+    .daftar .umum { @apply mt-3 border-y border-garis py-1; }
+    .daftar .umum summary { @apply flex min-h-11 cursor-pointer items-center font-semibold text-tua2 underline underline-offset-3; }
+    .daftar .umum form { @apply pb-3; }
+    .keadaan { @apply mt-1.5 min-h-6 text-[.95rem] text-redup; }
+    .keadaan.tunda { @apply font-semibold text-bahaya; }
+    .daftar ul { @apply mt-4 mb-5 border-t border-garis; }
+    .daftar .judul-parameter { @apply px-1.5 pt-4 pb-1.5 font-rambu text-[1.05rem] leading-tight font-semibold; }
+    .daftar li button { @apply grid min-h-[56px] w-full cursor-pointer grid-cols-[3.7em_1fr_40px] items-center gap-2 border-b border-garis px-1.5 py-1.5 text-left hover:bg-[#dfe8e6]; }
+    .daftar li [aria-current] { @apply bg-white; box-shadow: inset 5px 0 var(--color-kuning); }
+    .kode-item { @apply pl-1.5 font-rambu text-[1.05rem] font-semibold; }
+    .nama-item { @apply text-[.95rem] leading-tight; }
+    .skor-item { @apply grid h-[34px] w-[38px] place-items-center rounded-sm border-2 border-dashed border-[#90a2a5] font-rambu font-bold; }
+    .skor-item.ok { @apply border-0 bg-tua2 text-white; }
+    .skor-item.kurang { @apply border-solid border-bahaya text-bahaya; }
+    .saring { @apply mt-3 flex flex-wrap gap-2 empty:hidden; }
+    .saring .isian { @apply min-h-11 py-1.5; }
+
+    .rinci { @apply px-4 pt-6 pb-28 sm:px-10 lg:pb-10; }
+    .rinci > * { max-width: 78ch; }
+    .rinci label:not(.centang) { @apply mt-4 mb-1 block font-semibold; }
+    .tanya { @apply mt-3 rounded-md bg-abu px-4 py-3 text-[1.08rem] whitespace-pre-line; }
+    .rubrik { @apply mt-4 grid gap-2; }
+    .rubrik button { @apply grid cursor-pointer grid-cols-[62px_1fr] gap-3.5 rounded-md border-2 border-garis bg-white px-3.5 py-3 text-left leading-snug; }
+    .rubrik button:not(:disabled):hover { border-color: var(--color-tua2); }
+    .rubrik button:disabled { @apply cursor-default; }
+    .rubrik strong { @apply block font-rambu text-[1.12rem] font-semibold; }
+    .rubrik .isi-rubrik { @apply whitespace-pre-line; }
+    .rubrik .batas { @apply block text-[.95rem] text-redup; }
+    .rubrik [aria-checked='true'] { @apply border-tua bg-tua text-white; }
+    .rubrik [aria-checked='true'] .batas { @apply text-white; }
+    .tinggi { @apply flex h-7 items-end gap-2; }
+    .tinggi b { @apply font-rambu text-[1.4rem] leading-none; }
+    .tangga { @apply h-[26px] w-10 flex-none fill-garis; }
+    .tangga .isi { @apply fill-tua2; }
+    [aria-checked='true'] .tangga { fill: #3b7a86; }
+    [aria-checked='true'] .tangga .isi { @apply fill-kuning; }
+    .centang { @apply flex min-h-11 items-center gap-2.5 font-medium; }
+    .centang input { @apply size-[22px] flex-none accent-tua2; }
+    .angka { @apply mt-4 rounded-md border-2 border-garis px-4 pt-1 pb-4; }
+    .angka .kisi-angka { @apply grid gap-x-4 sm:grid-cols-2; }
+    .kisi { @apply mt-2 flex flex-wrap gap-2.5; }
+    .kisi figure { @apply w-[120px]; }
+    .kisi img { @apply h-[90px] w-[120px] rounded-sm object-cover; }
+    .kisi button, .bukti button { @apply min-h-11 cursor-pointer text-bahaya underline; }
+    .bukti { @apply mt-1 border-t border-garis; }
+    .bukti li { @apply flex flex-wrap items-center justify-between gap-x-4 border-b border-garis py-1; }
+    .bukti .tanda { @apply block text-[.95rem] text-bahaya; }
+    .aturan { @apply mt-3 text-redup; }
+    .aturan.aktif { @apply font-semibold text-bahaya; }
+    .catatan-lain { @apply mt-4 rounded-md border-2 border-garis px-4 py-2.5; }
+    .catatan-lain summary { @apply cursor-pointer font-semibold; }
+    .baris-tombol { @apply mt-6 flex justify-between gap-3; }
+    @media (max-width: 1023px) {
+        .kerja .rinci { display: none; }
+        .kerja.buka-item .daftar { display: none; }
+        .kerja.buka-item .rinci { display: block; }
+        .baris-tombol { @apply fixed inset-x-0 bottom-0 z-10 mt-0 max-w-none border-t border-garis bg-white px-4 py-2.5; }
+        .baris-tombol > * { @apply flex-1; }
+    }
+    @media (min-width: 1024px) {
+        .hanya-hp { display: none; }
+        .daftar { @apply sticky top-0 max-h-dvh self-start overflow-y-auto; }
+    }
+    dialog { @apply m-auto w-[min(560px,calc(100vw-24px))] rounded-md p-5; }
+    dialog::backdrop { background: #14262a99; }
+}

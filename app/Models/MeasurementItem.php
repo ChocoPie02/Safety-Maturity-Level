@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Satu item pengukuran SML. Kode dan induknya tetap, karena menentukan bobot.
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $is_active
  * @property-read Parameter $parameter
  * @property-read Collection<int, ItemMethod> $methods
+ * @property-read ItemRule|null $aturan
  */
 #[Fillable(['name', 'rubrik_1', 'rubrik_2', 'rubrik_3', 'rubrik_4', 'rubrik_5', 'dokumen', 'perlu_ditinjau', 'is_active'])]
 class MeasurementItem extends Model
@@ -58,6 +60,12 @@ class MeasurementItem extends Model
     public function methods(): HasMany
     {
         return $this->hasMany(ItemMethod::class)->orderBy('id');
+    }
+
+    /** @return HasOne<ItemRule, $this> */
+    public function aturan(): HasOne
+    {
+        return $this->hasOne(ItemRule::class);
     }
 
     /** @return array<int, string> level => isi rubrik */

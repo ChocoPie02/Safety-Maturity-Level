@@ -7,15 +7,20 @@ use App\Filament\Resources\MeasurementItemResource\Pages\DaftarItem;
 use App\Filament\Resources\MeasurementItemResource\Pages\LihatItem;
 use App\Models\Indicator;
 use App\Models\ItemMethod;
+use App\Models\ItemRule;
 use App\Models\MeasurementItem;
 use App\Models\Parameter;
 use App\Skor\MaturityLevel;
 use BackedEnum;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -63,6 +68,13 @@ class MeasurementItemResource extends Resource
                 ->visible(fn (MeasurementItem $record) => $record->methods->contains(fn (ItemMethod $b) => $b->metode->berpertanyaan()))
                 ->itemLabel(fn (array $state) => ItemMethod::query()->find($state['id'] ?? null)?->judul())
                 ->schema([Textarea::make('pertanyaan')->hiddenLabel()->validationAttribute('pertanyaan')->required()->maxLength(4000)->trim()->autosize()]),
+            Group::make()->relationship('aturan')->visible(fn (MeasurementItem $record) => $record->aturan !== null)->schema([
+                Section::make('Skor otomatis')->compact()->columns(4)->description(fn (?ItemRule $record) => $record ? "{$record->sebutan}. Diperiksa dari skor 5 ke 2, yang pertama terpenuhi dipakai." : null)
+                    ->schema(array_merge(...array_map(fn (int $n) => [
+                        Hidden::make("batas.$n.tanda"),
+                        TextInput::make("batas.$n.nilai")->label("Skor $n")->prefix(fn (Get $get) => $get("batas.$n.tanda"))->required()->numeric()->minValue(0)->dehydrateStateUsing(fn (mixed $state) => (float) $state),
+                    ], [5, 4, 3, 2]))),
+            ]),
             Toggle::make('is_active')->label('Aktif')->helperText('Item nonaktif tidak ikut dalam periode penilaian yang dibuat setelahnya.'),
         ]);
     }

@@ -2,15 +2,24 @@
 
 namespace App\Filament\Resources\PeriodeResource\Pages;
 
+use App\Enums\Metode;
 use App\Enums\StatusPeriode;
 use App\Filament\Resources\PeriodeResource;
+use App\Models\ItemMethod;
 use App\Models\PeriodTeamMember;
+use App\Models\User;
 use App\Penilaian\AlurPeriode;
+use App\Penilaian\HasilPeriode;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 /** Status, syarat, cakupan, tim, dan riwayat satu periode. */
 class RingkasanPeriode extends HalamanPeriode
@@ -25,6 +34,18 @@ class RingkasanPeriode extends HalamanPeriode
     public function syarat(): array
     {
         return AlurPeriode::syaratBuka($this->periode());
+    }
+
+    /** @return array<string, array{total: int, terisi: int}> digabung per metode */
+    public function kemajuan(): array
+    {
+        $hasil = [];
+        foreach (HasilPeriode::kemajuan($this->periode()) as $kunci => $k) {
+            $nama = Metode::from(strtok($kunci, '/') ?: '')->getLabel();
+            $hasil[$nama] = ['total' => ($hasil[$nama]['total'] ?? 0) + $k['total'], 'terisi' => ($hasil[$nama]['terisi'] ?? 0) + $k['terisi']];
+        }
+
+        return $hasil;
     }
 
     protected function getHeaderActions(): array
@@ -46,6 +67,35 @@ class RingkasanPeriode extends HalamanPeriode
                 ->schema(PeriodeResource::isianUmum())->modalSubmitActionLabel('Simpan perubahan')
                 ->action(fn (array $data) => $this->periode()->update(array_intersect_key($data, array_flip(['nama', 'mulai', 'selesai'])))),
         ];
+    }
+
+    public function buatLatihanAction(): Action
+    {
+        return Action::make('buatLatihan')->label('Buat latihan')->link()->slideOver()->modalWidth(Width::TwoExtraLarge)
+            ->visible(fn () => $this->periode()->terbuka())
+            ->modalDescription('Dua assessor menilai butir yang sama secara terpisah, lalu selisihnya dibahas. Hasilnya tidak ikut dihitung.')
+            ->schema([
+                TextInput::make('nama')->label('Nama latihan')->required()->maxLength(120)->trim()->placeholder('Misalnya: Latihan sebelum turun lapangan'),
+                Select::make('butir')->label('Butir yang dinilai')->multiple()->required()->maxItems(20)->searchable()->native(false)->optionsLimit(50)
+                    ->options(fn () => $this->periode()->butir()->where('metode', '!=', Metode::Kuesioner)->with('item')->get()->sortBy('item.sort')
+                        ->mapWithKeys(fn (ItemMethod $b) => [$b->id => "{$b->item->code} {$b->judul()}: ".Str::limit($b->item->name, 70)])),
+                ...array_map(fn (string $kolom, string $label) => Select::make($kolom)->label($label)->required()->searchable()->native(false)->options(fn () => $this->assessor()), ['assessor_a', 'assessor_b'], ['Assessor pertama', 'Assessor kedua']),
+            ])
+            ->modalSubmitActionLabel('Buat latihan')
+            ->action(function (array $data, Action $action): void {
+                if ($data['assessor_a'] === $data['assessor_b']) {
+                    Notification::make()->danger()->title('Pilih dua assessor yang berbeda')->send();
+                    $action->halt();
+                }
+                $this->periode()->latihan()->create([...$data, 'butir' => array_map(intval(...), $data['butir']), 'user_id' => auth()->id()]);
+                Notification::make()->success()->title('Latihan dibuat')->body('Kedua assessor menemukannya di halaman Penilaian.')->send();
+            });
+    }
+
+    /** @return array<int, string> orang yang bisa mengisi periode ini */
+    private function assessor(): array
+    {
+        return User::query()->where('is_active', true)->orderBy('name')->get()->filter(fn (User $u) => Gate::forUser($u)->allows('isi', $this->periode()))->pluck('name', 'id')->all();
     }
 
     public function ubahTimAction(): Action
