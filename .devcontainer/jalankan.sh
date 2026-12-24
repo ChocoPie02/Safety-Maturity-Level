@@ -11,6 +11,8 @@ if [ ! -f vendor/autoload.php ] || [ ! -f public/build/manifest.json ] || ! grep
     || [ "$versi" != "$(cat storage/.terpasang 2>/dev/null)" ]; then
     echo 'Menyesuaikan aplikasi dengan versi terbaru, tunggu beberapa menit...'
     bash .devcontainer/pasang.sh || { echo 'Pemasangan gagal. Kirim tulisan di atas ini ke Claude.'; exit 1; }
+    # Yang masih menyala memakai cara kerja versi lama.
+    pkill -f '[S] 0.0.0.0:8000' 2>/dev/null && sleep 1
 fi
 
 if ! menyala; then

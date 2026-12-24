@@ -115,3 +115,4 @@ jobs:
           jalan() { npx -y @devcontainers/cli@0.93 exec --workspace-folder . bash -c "$1"; }
           jalan 'echo versi-lama > storage/.terpasang; rm public/build/manifest.json; bash .devcontainer/jalankan.sh > /tmp/jalankan.log 2>&1 || { tail -40 /tmp/jalankan.log | grep -v "contoh.test"; exit 1; }'
           jalan 'test "$(cat storage/.terpasang)" != versi-lama && test -f public/build/manifest.json && curl -sf http://localhost:8000/masuk | grep -q "Kata sandi"'
+          jalan 'curl -sf -o /dev/null -D - -H "Accept-Encoding: gzip" "http://localhost:8000/js/filament/support/support.js?v=1" | grep -qi "content-encoding: gzip"'

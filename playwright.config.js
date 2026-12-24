@@ -13,7 +13,7 @@ export default defineConfig({
         { name: 'laptop', use: { viewport: { width: 1280, height: 800 } } },
     ],
     webServer: process.env.UJI_ALAMAT ? undefined : {
-        command: 'exec php -S 127.0.0.1:8099 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php',
+        command: 'exec php -S 127.0.0.1:8099 ../server.php',
         cwd: 'public',
         stderr: 'ignore',
         url: `${alamat}/up`,
