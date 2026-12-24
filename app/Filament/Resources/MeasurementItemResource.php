@@ -39,7 +39,7 @@ class MeasurementItemResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Standar SML';
+    protected static string|UnitEnum|null $navigationGroup = 'Safety Maturity Level';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedListBullet;
 

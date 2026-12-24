@@ -52,7 +52,7 @@ class Site extends Model
     /** Data yang sudah dipakai hanya boleh dinonaktifkan. */
     public function dipakai(): bool
     {
-        return $this->employees()->exists() || $this->users()->exists();
+        return $this->employees()->exists() || $this->users()->exists() || AssessmentPeriod::query()->where('site_id', $this->id)->exists();
     }
 
     /** @return array<string, string> */

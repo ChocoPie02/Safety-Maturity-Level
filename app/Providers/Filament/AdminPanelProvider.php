@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\PerluDinilai;
 use App\Filament\Widgets\RingkasanData;
 use App\Http\Middleware\KepalaAman;
 use App\Http\Middleware\PastikanAktif;
@@ -43,8 +44,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => Blade::render("@vite('resources/css/admin.css')"))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->widgets([RingkasanData::class])
-            ->navigationGroups(['Data master', 'Standar SML', 'Akses'])
+            ->widgets([RingkasanData::class, PerluDinilai::class])
+            ->navigationGroups(['Safety Maturity Level', 'Data master', 'Akses'])
             ->navigationItems([
                 NavigationItem::make('Dashboard modul')->icon(Heroicon::OutlinedChartBar)->url(fn () => route('hasil'))->sort(1),
             ])

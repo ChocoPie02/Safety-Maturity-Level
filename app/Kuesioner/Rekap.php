@@ -3,6 +3,7 @@
 namespace App\Kuesioner;
 
 use App\Enums\JenisPertanyaan;
+use App\Models\AssessmentPeriod;
 use App\Models\ButirJawaban;
 use App\Models\Kuesioner;
 use App\Models\Pertanyaan;
@@ -32,6 +33,7 @@ class Rekap
         private readonly ?int $site = null,
         private readonly ?string $kelompok = null,
         private readonly ?string $bulan = null,
+        private readonly ?int $periode = null,
     ) {}
 
     /** @return Builder<Respon> */
@@ -39,7 +41,8 @@ class Rekap
     {
         $awal = $this->bulan && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $this->bulan) ? Carbon::createFromFormat('!Y-m', $this->bulan) : null;
 
-        return EksporJawaban::yangBolehDilihat($this->k, $this->user)
+        return EksporJawaban::yangBolehDilihat($this->k, $this->user)->whereRelation('konteks', 'sah', true)
+            ->when($this->periode, fn (Builder $q) => $q->whereRelation('konteks', 'period_id', $this->periode))
             ->when($this->site, fn (Builder $q) => $q->whereRelation('konteks', 'site_id', $this->site))
             ->when($this->kelompok, fn (Builder $q) => $q->whereRelation('konteks', 'kelompok', $this->kelompok))
             ->when($awal, fn (Builder $q) => $q->where('created_at', '>=', $awal)->where('created_at', '<', $awal->copy()->addMonth()));
@@ -55,10 +58,10 @@ class Rekap
     {
         $n = $this->jumlah();
 
-        return ($this->site || $this->kelompok || $this->bulan) && $n > 0 && $n < EksporJawaban::MINIMAL;
+        return ($this->site || $this->kelompok || $this->bulan || $this->periode) && $n > 0 && $n < EksporJawaban::MINIMAL;
     }
 
-    /** @return array{site: array<int, string>, kelompok: array<string, string>, bulan: array<string, string>} */
+    /** @return array{periode: array<int, string>, site: array<int, string>, kelompok: array<string, string>, bulan: array<string, string>} */
     public function saringan(): array
     {
         $semua = EksporJawaban::yangBolehDilihat($this->k, $this->user);
@@ -66,6 +69,8 @@ class Rekap
             ->whereNotNull($kunci)->groupBy($kunci)->selectRaw("$kunci as kunci, max($nama) as nama")->orderBy('nama')->pluck('nama', 'kunci')->all();
 
         return [
+            'periode' => AssessmentPeriod::query()->where('form_id', $this->k->id)->whereIn('id', ResponseContext::query()->whereIn('response_id', (clone $semua)->select('id'))->select('period_id'))
+                ->with('site')->orderByDesc('mulai')->get()->mapWithKeys(fn (AssessmentPeriod $p) => [$p->id => "{$p->nama}, {$p->site->name}"])->all(),
             'site' => $this->user->adminPusat() ? $konteks('site_id', 'site_name') : [],
             'kelompok' => $konteks('kelompok', 'kelompok_nama'),
             'bulan' => (clone $semua)->selectRaw("date_format(created_at, '%Y-%m') as bulan")->distinct()->orderByDesc('bulan')->pluck('bulan')

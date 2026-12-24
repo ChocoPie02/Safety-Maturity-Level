@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\IzinModul;
+use App\Enums\StatusPeriode;
+use App\Models\AssessmentPeriod;
+use App\Models\Module;
+use App\Models\User;
+
+/** Periode dikelola admin dengan izin kelola di modul SML. Admin site hanya untuk sitenya. */
+class AssessmentPeriodPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        $sml = Module::query()->firstWhere('slug', 'sml');
+
+        return $user->admin() && $sml && $user->bisaModul($sml, IzinModul::KelolaKuesioner);
+    }
+
+    public function view(User $user, AssessmentPeriod $p): bool
+    {
+        return $this->viewAny($user) && ($user->adminPusat() || $user->site_id === $p->site_id);
+    }
+
+    public function create(User $user): bool
+    {
+        return $this->viewAny($user);
+    }
+
+    public function update(User $user, AssessmentPeriod $p): bool
+    {
+        return $this->view($user, $p);
+    }
+
+    /** Membuka lagi periode yang sudah ditutup. */
+    public function bukaLagi(User $user, AssessmentPeriod $p): bool
+    {
+        return $user->adminPusat() && $this->view($user, $p);
+    }
+
+    /** Hanya draf yang belum pernah menerima isian. */
+    public function delete(User $user, AssessmentPeriod $p): bool
+    {
+        return $this->update($user, $p) && $p->status === StatusPeriode::Draf && ! $p->links()->exists();
+    }
+
+    public function deleteAny(User $user): bool
+    {
+        return false;
+    }
+}

@@ -190,7 +190,7 @@ it('tidak menghapus pertanyaan, bagian, atau kuesioner yang sudah dijawab', func
     expect($p->fresh()->delete())->toBeFalse()->and($p->fresh()->forceDelete())->toBeFalsy()
         ->and($this->k->sections()->first()->delete())->toBeFalse()->and($this->k->fresh()->delete())->toBeFalse()->and($l->fresh()->delete())->toBeFalse()
         ->and($kosong->fresh()->delete())->toBeTrue();
-    expect(ButirJawaban::query()->count())->toBe(1)->and(Pertanyaan::query()->pluck('id')->all())->toBe([$p->id]);
+    expect(ButirJawaban::query()->count())->toBe(1)->and($this->k->fresh()->pertanyaan()->modelKeys())->toBe([$p->id]);
 
     expect(fn () => $p->fresh()->update(['type' => 'teks']))->toThrow(LogicException::class)
         ->and(fn () => $p->fresh()->update(['options' => [...$p->fresh()->options, 'pilihan' => []]]))->toThrow(LogicException::class);

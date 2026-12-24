@@ -2,15 +2,23 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\PemicuPenilaian;
 use App\Filament\Resources\SiteResource\Pages\KelolaSite;
+use App\Models\AssessmentPeriod;
 use App\Models\Site;
+use App\Models\SiteTrigger;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -53,7 +61,19 @@ class SiteResource extends Resource
                 IconColumn::make('is_active')->label('Aktif')->boolean(),
             ])
             ->filters([TernaryFilter::make('is_active')->label('Aktif')])
-            ->recordActions([EditAction::make(), DeleteAction::make()]);
+            ->recordActions([
+                Action::make('pemicu')->label('Catat pemicu')->icon(Heroicon::OutlinedBellAlert)
+                    ->visible(fn (Site $s) => $s->is_active && auth()->user()?->can('create', AssessmentPeriod::class))->modalWidth(Width::Large)
+                    ->modalHeading('Catat pemicu penilaian ulang')->modalDescription('Site ini lalu muncul di halaman Ringkasan sampai ada periode penilaian baru.')
+                    ->schema([
+                        Select::make('jenis')->label('Peristiwa')->options(PemicuPenilaian::class)->required()->native(false),
+                        DatePicker::make('tanggal')->label('Tanggal')->required()->default(today())->maxDate(today()),
+                        Textarea::make('catatan')->label('Catatan')->maxLength(1000)->trim(),
+                    ])->modalSubmitActionLabel('Catat')
+                    ->action(fn (Site $s, array $data) => SiteTrigger::query()->create([...$data, 'site_id' => $s->id, 'user_id' => auth()->id()]))
+                    ->successNotificationTitle('Pemicu dicatat'),
+                EditAction::make(), DeleteAction::make(),
+            ]);
     }
 
     /** Admin site hanya melihat site-nya sendiri. */

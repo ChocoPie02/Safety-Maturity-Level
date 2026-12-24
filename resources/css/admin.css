@@ -77,3 +77,20 @@
     .b-batang > li { grid-template-columns: minmax(0, 1fr) auto; }
     .b-batang > li > :nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
 }
+/* Periode */
+.b-syarat li { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--b-garis); }
+.b-syarat li:last-child { border-bottom: 0; }
+.b-syarat svg { width: 22px; height: 22px; flex: none; color: #8a5a00; }
+.b-syarat .ok svg { color: #15803d; }
+.b-syarat b { margin-left: auto; color: #8a5a00; font-weight: 600; }
+.b-data > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 16px; padding: 11px 16px; border-bottom: 1px solid var(--b-garis); }
+.b-data > div:last-child { border-bottom: 0; }
+.b-data dt { font-weight: 600; }
+.b-kabar { background: #fdf3dc; border-radius: 6px; padding: 12px 14px; }
+.b-kabar.ok { background: #e2f3e6; }
+.b-lapis :is(th, td):first-child { padding-left: 16px; }
+.b-lapis tr:last-child td { border-bottom: 0; }
+.b-saring input, .b-angka-isi, .b-alasan textarea { min-height: 44px; padding: 8px 12px; border: 1px solid #b9c7c6; border-radius: 6px; background: #fff; width: 100%; }
+.b-angka-isi { max-width: 110px; }
+.b-alasan { display: grid; gap: 4px; font-weight: 500; margin-bottom: 14px; max-width: 700px; }
+@media (max-width: 767px) { .b-data > div { grid-template-columns: 1fr; } }

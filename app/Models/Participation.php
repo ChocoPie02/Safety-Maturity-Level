@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  *
  * @property Carbon $tanggal
  */
-#[Fillable(['form_id', 'employee_id', 'jabatan_nama', 'tanggal'])]
+#[Fillable(['form_id', 'employee_id', 'period_id', 'jabatan', 'jabatan_nama', 'tanggal'])]
 class Participation extends Model
 {
     public $incrementing = false;

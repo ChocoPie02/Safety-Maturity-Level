@@ -2,7 +2,7 @@
     $rekap = $this->rekap();
     $jumlah = $rekap->jumlah();
     $minimal = App\Services\EksporJawaban::MINIMAL;
-    $nama = ['site' => ['Site', 'Semua site'], 'kelompok' => ['Kelompok', 'Semua kelompok'], 'bulan' => ['Bulan', 'Semua bulan']];
+    $nama = ['periode' => ['Periode', 'Semua periode'], 'site' => ['Site', 'Semua site'], 'kelompok' => ['Kelompok', 'Semua kelompok'], 'bulan' => ['Bulan', 'Semua bulan']];
 @endphp
 <x-filament-panels::page>
     <div class="b-saring">

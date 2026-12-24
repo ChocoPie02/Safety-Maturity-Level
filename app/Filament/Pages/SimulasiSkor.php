@@ -24,7 +24,7 @@ class SimulasiSkor extends Page
 
     protected static ?string $slug = 'simulasi-skor';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Standar SML';
+    protected static string|UnitEnum|null $navigationGroup = 'Safety Maturity Level';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;
 

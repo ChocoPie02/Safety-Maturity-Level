@@ -34,7 +34,7 @@ class KuesionerPolicy
 
     public function delete(User $user, Kuesioner $k): bool
     {
-        return $this->update($user, $k) && ! $k->responses()->withTrashed()->exists() && ! $k->links()->exists();
+        return $this->update($user, $k) && ! $k->responses()->withTrashed()->exists() && ! $k->links()->exists() && ! $k->periode()->exists();
     }
 
     public function deleteAny(User $user): bool

@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\KuesionerResource\Pages;
 
 use App\Enums\KeadaanLink;
+use App\Enums\StatusPeriode;
 use App\Filament\Resources\KuesionerResource;
+use App\Models\AssessmentPeriod;
 use App\Models\Department;
 use App\Models\ShareLink;
 use App\Models\Site;
@@ -41,12 +43,12 @@ class LinkKuesioner extends HalamanKuesioner implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn () => ShareLink::query()->where('form_id', $this->kuesioner()->id)->with(['kuesioner.module', 'site', 'department'])
+            ->query(fn () => ShareLink::query()->where('form_id', $this->kuesioner()->id)->with(['kuesioner.module', 'site', 'department', 'periode'])
                 ->when(! KuesionerResource::pengguna()->adminPusat(), fn (Builder $q) => $q->where('site_id', KuesionerResource::pengguna()->site_id)))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('tempat')->label('Untuk')->state(fn (ShareLink $l) => $l->tempat())->weight('semibold')->wrap()
-                    ->description(fn (ShareLink $l) => $l->department_id ? null : ($this->kuesioner()->punyaIdentitas() ? null : 'Departemen dipilih responden')),
+                    ->description(fn (ShareLink $l) => $l->periode ? 'Periode '.$l->periode->nama : ($l->department_id ? null : ($this->kuesioner()->punyaIdentitas() ? null : 'Departemen dipilih responden'))),
                 TextColumn::make('keadaan')->label('Keadaan')->badge()->state(fn (ShareLink $l) => $l->keadaan())
                     ->description(fn (ShareLink $l) => match ($l->keadaan()) {
                         KeadaanLink::BelumDibuka => 'Dibuka '.$l->buka_pada?->translatedFormat('j M Y, H.i'),
@@ -82,7 +84,13 @@ class LinkKuesioner extends HalamanKuesioner implements HasTable
         return [
             Action::make('buatLink')->label('Buat link')->icon(Heroicon::Plus)->modalWidth(Width::Large)
                 ->disabled(! $siap)->tooltip($siap ? null : 'Tambahkan pertanyaan dahulu di Builder.')
-                ->schema([
+                ->schema($this->kuesioner()->dinilai() ? [
+                    Select::make('period_id')->label('Periode penilaian')->required()->native(false)->options(fn () => $this->periode()->pluck('nama', 'id'))
+                        ->in(fn () => $this->periode()->pluck('id')->all())->helperText('Link menerima jawaban selama periodenya dibuka. Belum ada periode? Buat dahulu di menu Periode penilaian.'),
+                    Select::make('kelompok')->label('Hanya untuk kelompok')->multiple()->options($this->kuesioner()->kelompok())->placeholder('Semua kelompok')
+                        ->visible(! $this->kuesioner()->punyaIdentitas()),
+                    ...$this->isianBatas(),
+                ] : [
                     Select::make('site')->label('Site')->multiple()->required()->options(fn () => $this->site())
                         ->default(fn () => count($this->site()) === 1 ? array_keys($this->site()) : [])->in(fn () => array_keys($this->site()))
                         ->helperText('Tiap site mendapat link sendiri, sehingga jawabannya langsung tercatat untuk site itu.'),
@@ -93,6 +101,12 @@ class LinkKuesioner extends HalamanKuesioner implements HasTable
                 ])
                 ->modalSubmitActionLabel('Buat link')
                 ->action(function (array $data): void {
+                    if (isset($data['period_id'])) {
+                        $this->kuesioner()->links()->create([...$data, 'kelompok' => ($data['kelompok'] ?? []) ?: null, 'site_id' => $this->periode()->findOrFail($data['period_id'])->site_id]);
+                        Notification::make()->success()->title('Link dibuat')->send();
+
+                        return;
+                    }
                     foreach ($data['site'] as $site) {
                         $this->kuesioner()->links()->create(['site_id' => $site, ...array_diff_key($data, ['site' => 0])]);
                     }
@@ -122,6 +136,12 @@ class LinkKuesioner extends HalamanKuesioner implements HasTable
                 DateTimePicker::make('tutup_pada')->label('Ditutup')->seconds(false)->placeholder('Tanpa tanggal')->after('buka_pada'),
             ]),
         ];
+    }
+
+    /** @return Builder<AssessmentPeriod> */
+    private function periode(): Builder
+    {
+        return AssessmentPeriod::query()->untuk(KuesionerResource::pengguna())->where('form_id', $this->kuesioner()->id)->whereIn('status', [StatusPeriode::Draf, StatusPeriode::Dibuka])->orderByDesc('mulai');
     }
 
     /** @return array<int, string> */

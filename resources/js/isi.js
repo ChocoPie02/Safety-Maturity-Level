@@ -75,7 +75,9 @@ const umumLengkap = () => umum().every(([k, , o]) => o.some(([n]) => n === nilai
 const catat = () => { s.waktu = Date.now(); simpan.tulis(KUNCI, s); };
 const ke = (langkah, kini = s.kini) => {
     clearTimeout(pindah);
-    s.langkah = langkah; s.kini = kini; catat(); gambar();
+    s.langkah = langkah; s.kini = kini;
+    if (langkah === 'tanya') s.mulai ??= Date.now();
+    catat(); gambar();
     const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
     scrollTo(0, 0);
 };
@@ -244,7 +246,7 @@ const aksi = {
             if (kurang) { s.dariPeriksa = true; return ke('tanya', kurang.kunci); }
             tunggu(t, async () => {
                 const jawab = Object.fromEntries(tanya().map((q) => [q.kunci, s.jawab[q.kunci]]).filter(([, j]) => terisi(j)));
-                const r = await panggil(alamat.kirim, { kirim: s.kirim, id: s.id, nama: s.nama, jabatan: s.jabatan, departemen: s.departemen ? +s.departemen : null, umum: s.umum, jawab });
+                const r = await panggil(alamat.kirim, { kirim: s.kirim, id: s.id, nama: s.nama, jabatan: s.jabatan, departemen: s.departemen ? +s.departemen : null, umum: s.umum, jawab, detik: s.mulai ? Math.round((Date.now() - s.mulai) / 1000) : null });
                 if (r.ok) {
                     simpan.tulis(`${KUNCI}-terkirim`, true); s = awal(); s.langkah = 'selesai'; simpan.hapus(KUNCI); gambar(); $('h1').tabIndex = -1; $('h1').focus();
                     return;

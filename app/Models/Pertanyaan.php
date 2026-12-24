@@ -11,7 +11,7 @@ use LogicException;
 
 /**
  * Pengaturannya di kolom options: htmlId (kunci tetap), is_active, is_required, pilihan,
- * label_skala, min, maks, kelompok, dan syarat {kunci, nilai}.
+ * label_skala, min, maks, kelompok, syarat {kunci, nilai}, dan butir (item_methods.id) untuk pertanyaan SML.
  *
  * @property int $id
  * @property int $section_id
@@ -25,7 +25,7 @@ use LogicException;
 class Pertanyaan extends Field
 {
     /** Pengaturan yang mengubah arti jawaban lama. */
-    private const TERKUNCI = ['htmlId', 'pilihan', 'label_skala'];
+    private const TERKUNCI = ['htmlId', 'pilihan', 'label_skala', 'butir'];
 
     /** @var array<int, string> */
     public array $translatable = [];

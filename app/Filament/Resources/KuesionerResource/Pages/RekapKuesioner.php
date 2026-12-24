@@ -18,6 +18,9 @@ class RekapKuesioner extends HalamanKuesioner
     protected string $view = 'filament.kuesioner.rekap';
 
     #[Url]
+    public string $periode = '';
+
+    #[Url]
     public string $site = '';
 
     #[Url]
@@ -28,6 +31,6 @@ class RekapKuesioner extends HalamanKuesioner
 
     public function rekap(): Rekap
     {
-        return new Rekap($this->kuesioner(), KuesionerResource::pengguna(), (int) $this->site ?: null, $this->kelompok ?: null, $this->bulan ?: null);
+        return new Rekap($this->kuesioner(), KuesionerResource::pengguna(), (int) $this->site ?: null, $this->kelompok ?: null, $this->bulan ?: null, (int) $this->periode ?: null);
     }
 }

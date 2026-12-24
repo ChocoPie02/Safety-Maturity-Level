@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\KeadaanLink;
+use App\Enums\StatusPeriode;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,8 +12,11 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon|null $buka_pada
  * @property Carbon|null $tutup_pada
+ * @property int|null $period_id
+ * @property list<string>|null $kelompok kelompok yang boleh memakai link ini; null berarti semua
+ * @property-read AssessmentPeriod|null $periode
  */
-#[Fillable(['form_id', 'site_id', 'department_id', 'batas', 'buka_pada', 'tutup_pada', 'is_active'])]
+#[Fillable(['form_id', 'period_id', 'site_id', 'department_id', 'kelompok', 'batas', 'buka_pada', 'tutup_pada', 'is_active'])]
 class ShareLink extends Model
 {
     /** Tanpa huruf dan angka yang mirip, karena link kadang diketik dari kertas. */
@@ -35,6 +39,12 @@ class ShareLink extends Model
         return $this->belongsTo(Kuesioner::class, 'form_id');
     }
 
+    /** @return BelongsTo<AssessmentPeriod, $this> */
+    public function periode(): BelongsTo
+    {
+        return $this->belongsTo(AssessmentPeriod::class, 'period_id');
+    }
+
     /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
@@ -51,16 +61,18 @@ class ShareLink extends Model
     {
         return match (true) {
             ! $this->is_active, ! $this->kuesioner?->is_active, ! $this->kuesioner->module->is_active, ! $this->site->is_active,
-            $this->tutup_pada?->isPast() => KeadaanLink::Ditutup,
+            $this->tutup_pada?->isPast(), in_array($this->periode?->status, [StatusPeriode::Ditutup, StatusPeriode::Terbit], true) => KeadaanLink::Ditutup,
             $this->batas !== null && $this->terpakai >= $this->batas => KeadaanLink::Penuh,
-            $this->buka_pada?->isFuture() => KeadaanLink::BelumDibuka,
+            $this->buka_pada?->isFuture(), $this->periode?->status === StatusPeriode::Draf => KeadaanLink::BelumDibuka,
             default => KeadaanLink::Terbuka,
         };
     }
 
     public function tempat(): string
     {
-        return implode(', ', array_filter([$this->site->name, $this->department?->name]));
+        $kelompok = $this->kelompok ? implode(' dan ', array_intersect_key($this->kuesioner?->kelompok() ?? [], array_flip($this->kelompok))) : null;
+
+        return implode(', ', array_filter([$this->site->name, $this->department?->name, $kelompok]));
     }
 
     public function alamat(): string
@@ -71,6 +83,6 @@ class ShareLink extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['buka_pada' => 'datetime', 'tutup_pada' => 'datetime', 'is_active' => 'boolean', 'batas' => 'integer', 'terpakai' => 'integer'];
+        return ['buka_pada' => 'datetime', 'tutup_pada' => 'datetime', 'is_active' => 'boolean', 'kelompok' => 'array', 'batas' => 'integer', 'terpakai' => 'integer'];
     }
 }

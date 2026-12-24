@@ -120,6 +120,12 @@ class Kuesioner extends Form
         return $this->hasMany(Participation::class);
     }
 
+    /** @return HasMany<AssessmentPeriod, $this> */
+    public function periode(): HasMany
+    {
+        return $this->hasMany(AssessmentPeriod::class);
+    }
+
     /** @return HasMany<BagianBuilder, $this> */
     public function bagianBuilder(): HasMany
     {
@@ -168,6 +174,12 @@ class Kuesioner extends Form
         $this->loadMissing('sections.fields');
 
         return new Collection($this->sections->flatMap(fn (Bagian $b) => $b->fields)->all());
+    }
+
+    /** Jawabannya dihitung ke skor SML, jadi linknya selalu milik satu periode. */
+    public function dinilai(): bool
+    {
+        return $this->pertanyaan()->contains(fn (Pertanyaan $p) => $p->opsi('butir') !== null);
     }
 
     public function punyaIdentitas(): bool

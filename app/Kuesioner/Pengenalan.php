@@ -4,7 +4,7 @@ namespace App\Kuesioner;
 
 use App\Exceptions\KirimanDitolak;
 use App\Models\Employee;
-use App\Models\Kuesioner;
+use App\Models\ShareLink;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -15,7 +15,7 @@ class Pengenalan
 
     private const JEDA = 600;
 
-    public static function kenali(Kuesioner $k, string $no, string $nama): Employee
+    public static function kenali(ShareLink $link, string $no, string $nama): Employee
     {
         $no = Str::lower(trim($no));
         $kunci = 'kenal:'.sha1($no);
@@ -30,7 +30,11 @@ class Pengenalan
             throw new KirimanDitolak('ID dan nama tidak cocok dengan daftar karyawan. Periksa lagi, atau hubungi tim HSE.', 'identitas');
         }
 
-        if ($k->participations()->where('employee_id', $orang->id)->exists()) {
+        // Target dan skor SML dihitung per site, jadi karyawan site lain memakai link sitenya sendiri.
+        if ($link->period_id && $orang->site_id !== $link->site_id) {
+            throw new KirimanDitolak('ID ini terdaftar di site lain. Minta link untuk site Anda ke tim HSE.', 'identitas');
+        }
+        if ($link->kuesioner->participations()->where(['employee_id' => $orang->id, 'period_id' => $link->period_id ?? 0])->exists()) {
             throw new KirimanDitolak('ID ini sudah mengisi kuesioner. Terima kasih.', 'sudah_mengisi');
         }
 

@@ -20,15 +20,17 @@ class Susunan
     /** @var list<Pertanyaan> */
     public readonly array $pertanyaan;
 
-    public function __construct(public readonly Kuesioner $kuesioner)
+    public function __construct(public readonly Kuesioner $kuesioner, ?ShareLink $link = null)
     {
         $responden = $kuesioner->isiBagian('responden') ?? [];
         $this->umum = array_values(array_map(
             fn (array $u) => ['kunci' => $u['kunci'], 'label' => $u['label'], 'pilihan' => array_values($u['pilihan'])],
             array_filter($responden['umum'] ?? [], fn (array $u) => $u['aktif'] && $u['pilihan']),
         ));
-        $this->jabatan = array_column($kuesioner->isiBagian('jabatan')['jabatan'] ?? [], null, 'kunci');
-        $this->pertanyaan = array_values($kuesioner->pertanyaan()->filter(fn (Pertanyaan $p) => $p->opsi('is_active', true))->all());
+        $this->jabatan = array_filter(array_column($kuesioner->isiBagian('jabatan')['jabatan'] ?? [], null, 'kunci'), fn (array $j) => ! $link?->kelompok || in_array($j['kelompok'], $link->kelompok, true));
+        // Penilaian sebagian hanya menanyakan butir dari indikator yang dinilai.
+        $butir = $link?->periode?->butir()->pluck('id')->flip();
+        $this->pertanyaan = array_values($kuesioner->pertanyaan()->filter(fn (Pertanyaan $p) => $p->opsi('is_active', true) && (! $butir || ! $p->opsi('butir') || $butir->has($p->opsi('butir'))))->all());
     }
 
     /** @return array{kunci: string, nama: string, kelompok: string, position_ids: list<int>}|null */

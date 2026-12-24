@@ -3,6 +3,7 @@
 namespace App\Livewire\Builder;
 
 use App\Models\Kuesioner;
+use App\Models\Participation;
 use App\Models\Position;
 use App\Models\ResponseContext;
 use Filament\Actions\Action;
@@ -91,6 +92,10 @@ class Jabatan extends LayarIsian
         }
 
         $konteks = ResponseContext::query()->whereIn('response_id', $this->kuesioner->responses()->select('id'));
+        $hadir = Participation::query()->where('form_id', $this->kuesioner->id)->whereNotNull('jabatan')->whereNotIn('jabatan', array_column($isi['jabatan'], 'kunci'))->first();
+        if ($hadir) {
+            return "Jabatan \"{$hadir->jabatan_nama}\" sudah punya jawaban, jadi tidak bisa dihapus.";
+        }
         foreach (['jabatan', 'kelompok'] as $x) {
             $hilang = (clone $konteks)->whereNotNull($x)->whereNotIn($x, array_column($isi[$x], 'kunci'))->first();
             if ($hilang) {

@@ -25,7 +25,7 @@ class IsiController extends Controller
         if (! $link || $keadaan !== KeadaanLink::Terbuka) {
             return response()->view('isi.pesan', $keadaan->pesan(), $link ? 403 : 404);
         }
-        $susunan = new Susunan($link->kuesioner);
+        $susunan = new Susunan($link->kuesioner, $link);
         if (! $susunan->pertanyaan) {
             return response()->view('isi.pesan', ['judul' => 'Kuesioner belum siap', 'isi' => 'Belum ada pertanyaan yang bisa diisi. Coba lagi nanti.'], 403);
         }
@@ -37,9 +37,9 @@ class IsiController extends Controller
     {
         $link = $this->link($token);
         $isi = $request->validate(['id' => ['required', 'string', 'max:30'], 'nama' => ['required', 'string', 'max:255']]);
-        $orang = Pengenalan::kenali($link->kuesioner, $isi['id'], $isi['nama']);
+        $orang = Pengenalan::kenali($link, $isi['id'], $isi['nama']);
 
-        return response()->json(['jabatan' => (new Susunan($link->kuesioner))->jabatanUntuk($orang)['kunci'] ?? null]);
+        return response()->json(['jabatan' => (new Susunan($link->kuesioner, $link))->jabatanUntuk($orang)['kunci'] ?? null]);
     }
 
     public function kirim(Request $request, string $token, PenerimaJawaban $penerima): JsonResponse
@@ -47,13 +47,13 @@ class IsiController extends Controller
         $link = ShareLink::query()->firstWhere('token', $token) ?? $this->tutup(KeadaanLink::Ditutup);
         $isi = $request->validate([
             'kirim' => ['required', 'uuid'], 'id' => ['nullable', 'string', 'max:30'], 'nama' => ['nullable', 'string', 'max:255'],
-            'jabatan' => ['nullable', 'string', 'max:12'], 'departemen' => ['nullable', 'integer'], 'umum' => ['array', 'max:50'], 'jawab' => ['array', 'max:1000'],
+            'jabatan' => ['nullable', 'string', 'max:12'], 'departemen' => ['nullable', 'integer'], 'umum' => ['array', 'max:50'], 'jawab' => ['array', 'max:1000'], 'detik' => ['nullable', 'integer'],
         ]);
         try {
             $penerima->terima($link, $isi);
         } catch (KirimanDitolak $e) {
             // Kuesioner bisa berubah sejak dibuka, jadi layar responden menerima susunan terbaru.
-            return $this->tolak($e, $e->sebab === 'isian' ? (new Susunan($link->kuesioner()->firstOrFail()))->untukLayar($link) : null);
+            return $this->tolak($e, $e->sebab === 'isian' ? (new Susunan($link->kuesioner()->firstOrFail(), $link))->untukLayar($link) : null);
         }
 
         return response()->json(['terkirim' => true]);

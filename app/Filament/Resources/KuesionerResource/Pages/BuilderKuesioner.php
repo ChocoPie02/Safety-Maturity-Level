@@ -68,7 +68,7 @@ class BuilderKuesioner extends HalamanKuesioner
     {
         return Action::make('tambahBagian')->label('Tambah pengaturan')->icon(Heroicon::Plus)->link()
             ->modalHeading('Tambah pengaturan')->modalWidth(Width::Large)
-            ->modalDescription('Pengaturan ini hanya berlaku untuk kuesioner ini. Sampling dan Dashboard menyusul di tahap berikutnya.')
+            ->modalDescription('Pengaturan ini hanya berlaku untuk kuesioner ini. Dashboard menyusul di tahap berikutnya.')
             ->schema(function (): array {
                 $pilihan = DaftarBagian::belumTerpasang($this->kuesioner());
 
@@ -92,8 +92,12 @@ class BuilderKuesioner extends HalamanKuesioner
         return Action::make('lepasBagian')->label('Lepas pengaturan ini')->color('gray')->link()->icon(Heroicon::OutlinedMinusCircle)
             ->visible(fn () => $this->kini()->bisaDilepas())
             ->requiresConfirmation()->modalHeading(fn () => 'Lepas pengaturan '.$this->kini()->judul().'?')
-            ->modalDescription(fn () => 'Isinya tetap disimpan dan kembali saat dipasang lagi. '.($this->kini()->kunci() === 'jabatan'
-                ? 'Selama dilepas, pertanyaan khusus kelompok tampil untuk semua orang.' : 'Selama dilepas, responden mengisi tanpa identitas dan data umum.'))
+            ->modalDescription(fn () => 'Isinya tetap disimpan dan kembali saat dipasang lagi. '.match ($this->kini()->kunci()) {
+                'jabatan' => 'Selama dilepas, pertanyaan khusus kelompok tampil untuk semua orang.',
+                'responden' => 'Selama dilepas, responden mengisi tanpa identitas dan data umum.',
+                'sampling' => 'Selama dilepas, tidak ada target jumlah pengisi.',
+                default => '',
+            })
             ->modalSubmitActionLabel('Lepas')
             ->action(function (): void {
                 $this->kuesioner()->lepas($this->kini()->kunci());
