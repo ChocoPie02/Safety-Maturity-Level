@@ -6,7 +6,7 @@ use App\Models\Kuesioner;
 
 final class DaftarBagian
 {
-    private const KELAS = [BagianPertanyaan::class, BagianResponden::class, BagianJabatan::class, BagianSampling::class];
+    private const KELAS = [BagianPertanyaan::class, BagianResponden::class, BagianJabatan::class, BagianSampling::class, BagianDashboard::class];
 
     /** @return array<string, JenisBagian> */
     public static function semua(): array

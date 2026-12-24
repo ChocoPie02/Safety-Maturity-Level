@@ -41,6 +41,12 @@ class User extends Authenticatable implements FilamentUser
         return $this->peran() === Peran::SuperAdmin;
     }
 
+    /** Akun pusat. Assessor dan pembaca dashboard tanpa site juga membaca semua site. */
+    public function semuaSite(): bool
+    {
+        return $this->adminPusat() || ($this->site_id === null && $this->peran() !== Peran::SiteAdmin);
+    }
+
     public function admin(): bool
     {
         return in_array($this->peran(), [Peran::SuperAdmin, Peran::SiteAdmin], true);

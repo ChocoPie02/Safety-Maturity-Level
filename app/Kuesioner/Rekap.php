@@ -102,7 +102,7 @@ class Rekap
             }
             $n = $tulis ? $this->tulisan($p)->count() : (int) array_sum($nilai);
             $hasil[$p->id] = [
-                'p' => $p, 'n' => $n, 'batang' => $this->batang($p, $nilai, $n), 'angka' => $nilai ? $this->angka($p, $nilai, $n) : [],
+                'p' => $p, 'n' => $n, 'batang' => self::batang($p, $nilai, $n), 'angka' => $nilai ? $this->angka($p, $nilai, $n) : [],
                 'tulisan' => $tulis ? array_values($this->tulisan($p)->latest('id')->limit(self::TULISAN)->get()->map(fn (ButirJawaban $b): string => $b->response)->sort()->all()) : [],
                 'banding' => array_filter(array_map(fn (array $b) => $b[$p->id] ?? [], $banding), fn (array $b) => count($b) > 1),
             ];
@@ -118,10 +118,12 @@ class Rekap
     }
 
     /**
-     * @param  array<string, int>  $nilai
+     * Jumlah dan persen tiap pilihan jawaban.
+     *
+     * @param  array<string, int>  $nilai  jawaban yang tersimpan => berapa kali
      * @return list<Batang>
      */
-    private function batang(Pertanyaan $p, array $nilai, int $n): array
+    public static function batang(Pertanyaan $p, array $nilai, int $n): array
     {
         if (! $p->jenis()->berpilihan()) {
             return [];

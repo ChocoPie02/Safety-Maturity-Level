@@ -11,7 +11,7 @@
 @endphp
 <svg viewBox="0 0 260 260" class="radar" role="img" aria-label="Grafik radar: {{ implode(', ', array_map(fn ($t) => $t['label'].' '.($t['persen'] === null ? 'tidak dinilai' : angka($t['persen'], 1).' persen'), $titik)) }}">
     @foreach ([25, 50, 75, 100] as $p)<polygon points="{{ $bidang(fn () => $p) }}" class="cincin"/>@endforeach
-    <polygon points="{{ $bidang(fn () => $target) }}" class="cincin target"/>
+    @if ($target !== null)<polygon points="{{ $bidang(fn () => $target) }}" class="cincin target"/>@endif
     @foreach (range(0, $n - 1) as $i)<line x1="130" y1="130" x2="{{ $letak($i, 100)[0] }}" y2="{{ $letak($i, 100)[1] }}" class="cincin"/>@endforeach
     <polygon points="{{ $bidang(fn (int $i) => (float) ($titik[$i]['persen'] ?? 0)) }}" class="bidang"/>
     @foreach ($titik as $i => $t)

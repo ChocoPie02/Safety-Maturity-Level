@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/keluar', [MasukController::class, 'keluar'])->name('keluar');
     Route::get('/hasil', [HasilController::class, 'daftar'])->name('hasil');
     Route::get('/hasil/{modul:slug}', [HasilController::class, 'modul'])->name('hasil.modul');
+    Route::get('/hasil/kuesioner/{kuesioner}', [HasilController::class, 'dashboard'])->whereNumber('kuesioner')->name('dashboard');
     Route::prefix('/hasil/sml/{periode}')->whereNumber('periode')->controller(HasilSmlController::class)->group(function () {
         Route::get('/', 'periode')->name('hasil.periode');
         Route::get('/parameter/{kode}', 'parameter')->name('hasil.parameter');

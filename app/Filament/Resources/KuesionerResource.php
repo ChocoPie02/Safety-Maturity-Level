@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\IzinModul;
 use App\Filament\Resources\KuesionerResource\Pages\BuilderKuesioner;
 use App\Filament\Resources\KuesionerResource\Pages\DaftarKuesioner;
+use App\Filament\Resources\KuesionerResource\Pages\DashboardKuesioner;
 use App\Filament\Resources\KuesionerResource\Pages\HalamanKuesioner;
 use App\Filament\Resources\KuesionerResource\Pages\JawabanKuesioner;
 use App\Filament\Resources\KuesionerResource\Pages\LinkKuesioner;
@@ -153,6 +154,7 @@ class KuesionerResource extends Resource
     public static function getRecordSubNavigation(Page $page): array
     {
         return $page->generateNavigationItems([BuilderKuesioner::class, LinkKuesioner::class, JawabanKuesioner::class, RekapKuesioner::class,
+            ...($page instanceof HalamanKuesioner && $page->kuesioner()->isiBagian('dashboard') !== null ? [DashboardKuesioner::class] : []),
             ...($page instanceof HalamanKuesioner && $page->kuesioner()->isiBagian('sampling') !== null && ! $page->kuesioner()->dinilai() ? [SampelKuesioner::class] : [])]);
     }
 
@@ -161,6 +163,7 @@ class KuesionerResource extends Resource
         return [
             'index' => DaftarKuesioner::route('/'),
             'builder' => BuilderKuesioner::route('/{record}/builder'),
+            'dashboard' => DashboardKuesioner::route('/{record}/dashboard'),
             'link' => LinkKuesioner::route('/{record}/link'),
             'jawaban' => JawabanKuesioner::route('/{record}/jawaban'),
             'sampel' => SampelKuesioner::route('/{record}/sampel'),

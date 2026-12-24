@@ -17,7 +17,11 @@
             </table></div>
         @endif
         @can('viewAny', \App\Models\MeasurementItem::class)<p class="mt-5"><a href="{{ route('standar') }}" class="tautan">Baca standar penilaian SML</a></p>@endcan
-    @else
-        <p class="mt-3 max-w-[62ch]">Belum ada hasil. Dashboard terisi setelah kuesioner dan penilaian modul ini berjalan.</p>
+    @elseif ($dashboard->isEmpty())
+        <p class="mt-3 max-w-[62ch]">Belum ada dashboard yang dipublikasikan di modul ini. Admin menyusunnya di Builder tiap kuesioner.</p>
+    @endif
+    @if ($dashboard->isNotEmpty())
+        @if ($modul->slug === 'sml')<h2 class="judul-bagian">Dashboard kuesioner</h2>@endif
+        <ul class="mt-6 border-t border-garis">@foreach ($dashboard as $k)<li><a href="{{ route('dashboard', $k) }}" class="flex min-h-[64px] items-center border-b border-garis px-3.5 font-rambu text-[1.35rem] font-semibold hover:bg-abu">{{ $k->name }}</a></li>@endforeach</ul>
     @endif
 </x-tata>

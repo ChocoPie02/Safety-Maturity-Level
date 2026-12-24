@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use App\Builder\DaftarBagian;
+use App\Dashboard\Papan;
 use App\Enums\JenisPertanyaan as J;
+use App\Models\Department;
 use App\Models\Kuesioner;
 use App\Models\Module;
 use App\Models\Position;
@@ -36,10 +38,11 @@ class KuesionerContohSeeder extends Seeder
             J::YaTidak => $n % 4 ? 'ya' : 'tidak',
             default => ['Alatnya belum tersedia.', 'Belum ada waktu untuk mencoba.', 'Perlu pendampingan pengawas.'][$n % 3],
         };
+        $departemen = Department::query()->where('is_active', true)->orderBy('id')->limit(2)->get();
         foreach ($k->links()->with('site')->orderBy('id')->limit(2)->get() as $urutan => $link) {
             foreach (range(1, 12 + 3 * $urutan) as $n) {
                 $r = $k->responses()->create(['status' => 'NEW', 'notes' => '']);
-                $r->konteks()->create(['share_link_id' => $link->id, 'kunci_kirim' => (string) Str::uuid(), 'site_id' => $link->site_id, 'site_name' => $link->site->name, 'data_umum' => []]);
+                $r->konteks()->create(['share_link_id' => $link->id, 'kunci_kirim' => (string) Str::uuid(), 'site_id' => $link->site_id, 'site_name' => $link->site->name, 'department_id' => $departemen[$n % 2]->id, 'department_name' => $departemen[$n % 2]->name, 'data_umum' => []]);
                 foreach ($k->pertanyaan() as $p) {
                     if (! $p->opsi('syarat') || $n % 4 === 0) {
                         $r->fieldsResponses()->create(['form_id' => $k->id, 'field_id' => $p->id, 'response' => $isi($p->jenis(), $n + $p->ordering * ($p->jenis() === J::Skala ? 1 : 0))]);
@@ -48,6 +51,8 @@ class KuesionerContohSeeder extends Seeder
             }
             $link->increment('terpakai', 12 + 3 * $urutan);
         }
+        Papan::simpanDraf($k, Papan::awal($k));
+        Papan::publikasikan($k);
     }
 
     private function kuesioner(): void

@@ -62,7 +62,7 @@ class Kuesioner extends Form
         });
     }
 
-    /** Salinan berisi pertanyaan dan pengaturannya, tanpa link dan jawaban. */
+    /** Salinan berisi pertanyaan dan pengaturannya, tanpa link dan jawaban. Dashboardnya menjadi draf. */
     public function salin(string $nama, ?int $siteId): self
     {
         return DB::transaction(function () use ($nama, $siteId): self {
@@ -77,7 +77,8 @@ class Kuesioner extends Form
                 }
             }
             foreach ($this->bagianBuilder as $b) {
-                $baru->bagianBuilder()->create($b->only(['jenis', 'is_active', 'isi']));
+                $isi = $b->jenis === 'dashboard' ? [...$b->isi, 'terbit' => null] : $b->isi;
+                $baru->bagianBuilder()->create([...$b->only(['jenis', 'is_active']), 'isi' => $isi]);
             }
 
             return $baru;

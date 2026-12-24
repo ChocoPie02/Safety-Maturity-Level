@@ -68,7 +68,7 @@ class BuilderKuesioner extends HalamanKuesioner
     {
         return Action::make('tambahBagian')->label('Tambah pengaturan')->icon(Heroicon::Plus)->link()
             ->modalHeading('Tambah pengaturan')->modalWidth(Width::Large)
-            ->modalDescription('Pengaturan ini hanya berlaku untuk kuesioner ini. Dashboard menyusul di tahap berikutnya.')
+            ->modalDescription('Pengaturan ini hanya berlaku untuk kuesioner ini.')
             ->schema(function (): array {
                 $pilihan = DaftarBagian::belumTerpasang($this->kuesioner());
 
@@ -95,6 +95,7 @@ class BuilderKuesioner extends HalamanKuesioner
             ->modalDescription(fn () => 'Isinya tetap disimpan dan kembali saat dipasang lagi. '.match ($this->kini()->kunci()) {
                 'jabatan' => 'Selama dilepas, pertanyaan khusus kelompok tampil untuk semua orang.',
                 'responden' => 'Selama dilepas, responden mengisi tanpa identitas dan data umum.',
+                'dashboard' => 'Selama dilepas, dashboard kuesioner ini tidak bisa dibuka.',
                 'sampling' => 'Selama dilepas, tidak ada target jumlah pengisi.',
                 default => '',
             })

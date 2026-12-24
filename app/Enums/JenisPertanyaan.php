@@ -34,6 +34,12 @@ enum JenisPertanyaan: string implements HasLabel
         };
     }
 
+    /** Bisa dirata-ratakan. */
+    public function berangka(): bool
+    {
+        return in_array($this, [self::Skala, self::Angka], true);
+    }
+
     public function berpilihan(): bool
     {
         return in_array($this, [self::Skala, self::Tunggal, self::Ganda, self::YaTidak], true);

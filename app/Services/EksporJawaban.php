@@ -23,7 +23,7 @@ class EksporJawaban
     public static function yangBolehDilihat(Kuesioner $k, User $user): Builder
     {
         $kumpulan = ResponseContext::query()->whereIn('response_id', $k->responses()->select('id'))
-            ->when(! $user->adminPusat(), fn (Builder $q) => $q->where('site_id', $user->site_id))
+            ->when(! $user->semuaSite(), fn (Builder $q) => $q->where('site_id', $user->site_id))
             ->groupBy('site_id', 'period_id')
             // Dengan identitas, daftar hadir diketahui. Site atau periode yang jawabannya sedikit ditahan supaya pengisinya tidak bisa ditebak.
             ->when($k->punyaIdentitas(), fn (Builder $q) => $q->havingRaw('count(*) >= ?', [self::MINIMAL]))

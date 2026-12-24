@@ -169,11 +169,28 @@
     .jalur i { @apply block h-full rounded-r-sm bg-tua2; }
     .jalur b { @apply absolute -top-1 -bottom-1 w-0.5 bg-tinta; }
     .persen { @apply text-right font-rambu text-[1.08rem] font-semibold; font-variant-numeric: tabular-nums; }
+    .saring { @apply mt-5 flex flex-wrap gap-x-5 gap-y-3; }
+    .saring label { @apply flex-[1_1_200px] font-semibold sm:max-w-[280px]; }
+    .papan { @apply mt-8 grid gap-x-12 gap-y-10; }
+    .blok { @apply min-w-0; container-type: inline-size; }
+    .blok h2 { @apply mb-2.5 text-[1.3rem]; }
+    .angka-besar { @apply font-rambu text-[2.9rem] leading-none font-bold; font-variant-numeric: tabular-nums; }
+    @media (min-width: 900px) {
+        .papan { @apply grid-cols-6; }
+        .blok.penuh { grid-column: span 6; }
+        .blok.setengah { grid-column: span 3; }
+        .blok.sepertiga { grid-column: span 2; }
+    }
     @media (min-width: 640px) {
         .batang { @apply grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5.5em]; }
         .luas .batang { @apply grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_5.5em]; }
         .jalur { @apply col-span-1 row-start-1 mt-0; }
         .batang .jalur { grid-column: 2; }
         .batang .persen { grid-column: 3; }
+    }
+    @container (max-width: 560px) {
+        .blok .batang { grid-template-columns: minmax(0, 1fr) auto; }
+        .blok .batang .jalur { grid-column: 1 / -1; grid-row: 2; margin-top: 6px; }
+        .blok .batang .persen { grid-column: 2; }
     }
 }
