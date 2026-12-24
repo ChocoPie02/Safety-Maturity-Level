@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\MencatatPerubahan;
+use App\Skor\MaturityLevel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -32,13 +33,11 @@ class MeasurementItem extends Model
 {
     use MencatatPerubahan;
 
-    public const LEVEL = [1 => 'Dasar', 2 => 'Reaktif', 3 => 'Terencana', 4 => 'Proaktif', 5 => 'Resilient'];
-
     public static function kolomTercatat(): array
     {
         $rubrik = [];
-        foreach (self::LEVEL as $n => $nama) {
-            $rubrik["rubrik_$n"] = "Rubrik $n ($nama)";
+        foreach (MaturityLevel::cases() as $l) {
+            $rubrik["rubrik_{$l->value}"] = "Rubrik {$l->value} ({$l->name})";
         }
 
         return ['name' => 'Nama', ...$rubrik, 'dokumen' => 'Dokumen yang diperiksa', 'perlu_ditinjau' => 'Catatan tinjauan', 'is_active' => 'Aktif'];

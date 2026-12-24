@@ -10,7 +10,7 @@
     <section class="b-kotak"><header><h3>Rubrik</h3></header>
         <dl class="b-rubrik">
             @foreach ($item->rubrik() as $n => $isi)
-                <div><dt><b>{{ $n }}</b> {{ App\Models\MeasurementItem::LEVEL[$n] }}</dt><dd>{{ $isi }}</dd></div>
+                <div><dt><b>{{ $n }}</b> {{ App\Skor\MaturityLevel::from($n)->name }}</dt><dd>{{ $isi }}</dd></div>
             @endforeach
         </dl>
     </section>

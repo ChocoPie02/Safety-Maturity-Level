@@ -9,6 +9,7 @@ use App\Models\Indicator;
 use App\Models\ItemMethod;
 use App\Models\MeasurementItem;
 use App\Models\Parameter;
+use App\Skor\MaturityLevel;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -47,8 +48,8 @@ class MeasurementItemResource extends Resource
     public static function form(Schema $schema): Schema
     {
         $rubrik = [];
-        foreach (MeasurementItem::LEVEL as $n => $nama) {
-            $rubrik[] = Textarea::make("rubrik_$n")->label("Rubrik $n ($nama)")->required()->maxLength(4000)->trim()->autosize();
+        foreach (MaturityLevel::cases() as $l) {
+            $rubrik[] = Textarea::make("rubrik_{$l->value}")->label("Rubrik {$l->value} ({$l->name})")->required()->maxLength(4000)->trim()->autosize();
         }
 
         return $schema->columns(1)->components([

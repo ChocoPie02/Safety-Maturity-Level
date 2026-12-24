@@ -1,5 +1,6 @@
 <x-tata judul="Standar penilaian">
     <h1>Standar penilaian SML</h1>
+    <p class="mt-3"><a href="{{ route('standar.hitungan') }}" class="inline-flex min-h-11 items-center text-tua2 underline">Cara menghitung skor</a></p>
     <form method="get" class="mt-6 grid gap-3 sm:grid-cols-[1fr_240px_auto] sm:items-end">
         <div>
             <label for="cari" class="mb-1 block font-semibold">Cari kode atau nama item</label>
@@ -25,7 +26,7 @@
                 </summary>
                 <dl class="px-3.5 pb-4">
                     @foreach ($i->rubrik() as $n => $isi)
-                        <div class="grid gap-x-4 border-t border-garis py-2.5 sm:grid-cols-[130px_1fr]"><dt class="font-semibold">{{ $n }} {{ \App\Models\MeasurementItem::LEVEL[$n] }}</dt><dd class="whitespace-pre-line">{{ $isi }}</dd></div>
+                        <div class="grid gap-x-4 border-t border-garis py-2.5 sm:grid-cols-[130px_1fr]"><dt class="font-semibold">{{ $n }} {{ \App\Skor\MaturityLevel::from($n)->name }}</dt><dd class="whitespace-pre-line">{{ $isi }}</dd></div>
                     @endforeach
                     @if ($i->dokumen)
                         <div class="grid gap-x-4 border-t border-garis py-2.5 sm:grid-cols-[130px_1fr]"><dt class="font-semibold">Dokumen</dt><dd class="whitespace-pre-line">{{ $i->dokumen }}</dd></div>
