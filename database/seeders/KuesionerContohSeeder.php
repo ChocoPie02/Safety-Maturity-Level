@@ -17,7 +17,7 @@ class KuesionerContohSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! Kuesioner::query()->exists()) {
+        if (! Kuesioner::query()->where('name', 'Evaluasi training (contoh)')->exists()) {
             $this->kuesioner();
         }
         $this->jawaban();

@@ -35,7 +35,7 @@ test('admin membuat periode sampai target sampelnya muncul', async ({ page }, in
 
 test('karyawan mengisi kuesioner SML dari HP', async ({ page, browser }, info) => {
     await masuk(page, 'super-admin');
-    await page.goto('/admin/kuesioner');
+    await page.goto('/admin/kuesioner?search=persepsi+SML');
     await page.getByText('Kuesioner persepsi SML').first().click();
     await page.goto(page.url().replace(/builder.*/, 'link'));
     const alamat = await page.getByText(/\/k\/[a-z0-9]{14}/).first().textContent();

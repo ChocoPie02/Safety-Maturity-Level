@@ -2,10 +2,12 @@
 
 namespace App\Penilaian;
 
+use App\Enums\JenisPeriode;
 use App\Models\AssessmentPeriod;
 use App\Models\AssessmentScore;
 use App\Models\ButirJawaban;
 use App\Models\Pertanyaan;
+use App\Services\EksporJawaban;
 use App\Skor\ScoreCalculator;
 use App\Skor\Standar;
 
@@ -20,7 +22,45 @@ class HasilPeriode
     /** @return Hasil */
     public static function hitung(AssessmentPeriod $p): array
     {
-        return (new ScoreCalculator)->hitung(Standar::susunan($p->kodeIndikator()), self::skor($p));
+        $rumus = new ScoreCalculator;
+        $baru = $rumus->hitung(Standar::susunan($p->kodeIndikator()), self::skor($p));
+        $dasar = $p->jenis === JenisPeriode::Sebagian ? $p->dasar : null;
+        $lama = $dasar?->hasil()->orderByRaw('ditarik_pada is null desc')->orderByDesc('versi')->first();
+
+        return $dasar && $lama && $baru['persen'] !== null ? $rumus->lengkapi($baru, $lama->hasil, ['periode' => $dasar->nama, 'tanggal' => $dasar->selesai->toDateString()]) : $baru;
+    }
+
+    /**
+     * Hasil untuk ditampilkan: yang sudah terbit dibaca dari salinan bekunya, selain itu dihitung sekarang.
+     *
+     * @return Hasil
+     */
+    public static function tampil(AssessmentPeriod $p): array
+    {
+        return self::samarkan($p->hasilBerlaku ? $p->hasilBerlaku->hasil : self::hitung($p));
+    }
+
+    /**
+     * Rata-rata kuesioner per kelompok hanya tampil jika semua kelompoknya cukup besar. Jika satu saja disembunyikan,
+     * angkanya bisa dihitung balik dari kelompok lain.
+     *
+     * @param  Hasil  $h
+     * @return Hasil
+     */
+    private static function samarkan(array $h): array
+    {
+        foreach ($h['indikator'] as &$i) {
+            foreach ($i['parameter'] as &$p) {
+                foreach ($p['item'] as &$x) {
+                    $kel = $x['metode']['KS']['kelompok'] ?? [];
+                    if ($kel && min(array_column($kel, 'n')) < EksporJawaban::MINIMAL) {
+                        $x['metode']['KS']['kelompok'] = [];
+                    }
+                }
+            }
+        }
+
+        return $h;
     }
 
     /** @return list<Skor> */

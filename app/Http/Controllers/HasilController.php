@@ -22,6 +22,6 @@ class HasilController extends Controller
         // Sama dengan alamat yang tidak ada, supaya nama modul lain tidak bisa ditebak.
         abort_unless($request->user()->bisaModul($modul, IzinModul::LihatDashboard), 404);
 
-        return view('hasil.modul', ['modul' => $modul]);
+        return view('hasil.modul', ['modul' => $modul, 'periode' => $modul->slug === 'sml' ? HasilSmlController::daftar($request->user()) : collect()]);
     }
 }

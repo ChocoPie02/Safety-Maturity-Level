@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -36,6 +37,8 @@ use Illuminate\Support\Facades\DB;
  * @property-read Collection<int, Indicator> $indikator
  * @property-read Collection<int, PeriodTeamMember> $tim
  * @property-read Collection<int, SamplingGroup> $sampel
+ * @property-read PeriodResult|null $hasilBerlaku
+ * @property-read Collection<int, ImprovementProgram> $program
  */
 #[Fillable(['site_id', 'form_id', 'dasar_id', 'nama', 'mulai', 'selesai', 'jenis', 'status', 'user_id'])]
 class AssessmentPeriod extends Model
@@ -89,6 +92,24 @@ class AssessmentPeriod extends Model
     public function isian(): HasMany
     {
         return $this->hasMany(AssessmentSession::class, 'period_id');
+    }
+
+    /** @return HasMany<PeriodResult, $this> */
+    public function hasil(): HasMany
+    {
+        return $this->hasMany(PeriodResult::class, 'period_id');
+    }
+
+    /** @return HasOne<PeriodResult, $this> */
+    public function hasilBerlaku(): HasOne
+    {
+        return $this->hasOne(PeriodResult::class, 'period_id')->whereNull('ditarik_pada');
+    }
+
+    /** @return HasMany<ImprovementProgram, $this> */
+    public function program(): HasMany
+    {
+        return $this->hasMany(ImprovementProgram::class, 'period_id')->orderByDesc('dampak');
     }
 
     /** @return HasMany<Calibration, $this> */

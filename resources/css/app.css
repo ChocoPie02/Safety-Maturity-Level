@@ -129,3 +129,51 @@
     dialog { @apply m-auto w-[min(560px,calc(100vw-24px))] rounded-md p-5; }
     dialog::backdrop { background: #14262a99; }
 }
+
+/* Dashboard */
+@layer components {
+    .isi-lebar { @apply mx-auto w-full max-w-[1160px] px-4 sm:px-10; }
+    .puncak { @apply bg-tua pt-5 text-white; }
+    .judul-bagian { @apply mt-11 mb-3 text-2xl; }
+    .gulir { @apply overflow-x-auto; }
+    .profil { @apply mt-1 block w-full; }
+    .batu { fill: color-mix(in oklab, var(--color-tua), white 12%); }
+    .batu.capai { fill: color-mix(in oklab, var(--color-tua), white 30%); }
+    .profil text { fill: #fff; font: 600 16px var(--font-rambu); }
+    .profil .batas { font-size: 15px; }
+    .tiang { stroke: var(--color-kuning); stroke-width: 4; }
+    .bendera { fill: var(--color-kuning); }
+    .profil .nilai-bendera { fill: var(--color-tinta); font-weight: 700; font-size: 26px; }
+    .profil[viewBox^='0 0 360'] .nilai-bendera { font-size: 21px; }
+    .radar { @apply mx-auto w-full max-w-[280px]; }
+    .radar text { font: 700 18px var(--font-rambu); fill: var(--color-tinta); }
+    .cincin { fill: none; stroke: var(--color-garis); }
+    .cincin.target { stroke: var(--color-tinta); stroke-width: 2; }
+    .bidang { fill: color-mix(in oklab, var(--color-tua2), transparent 80%); stroke: var(--color-tua2); stroke-width: 2.5; }
+    .titik { fill: var(--color-tua2); stroke: #fff; stroke-width: 2; }
+    .tren { @apply block w-full min-w-[320px]; }
+    .tren .garis { fill: none; stroke: var(--color-tua2); stroke-width: 2.5; }
+    .tren text { fill: var(--color-redup); font: 500 14px var(--font-sans); }
+    .tren .angka-titik { fill: var(--color-tinta); font: 600 15px var(--font-rambu); }
+    .chip { @apply inline-flex items-center gap-2 font-medium whitespace-nowrap; }
+    .chip i { @apply size-[13px] flex-none rounded-xs; }
+    .chip .garis-target { @apply h-[17px] w-[3px] rounded-none bg-tinta; }
+    .kunci { @apply mb-3 flex flex-wrap gap-x-5 gap-y-1.5; }
+    .daftar-batang { @apply border-t border-garis; }
+    .batang { @apply grid min-h-[46px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-b border-garis px-1 py-2; }
+    a.batang:hover { @apply bg-abu; box-shadow: inset 5px 0 var(--color-kuning); }
+    .nama-batang { @apply leading-tight; }
+    .nama-batang b { @apply mr-1 font-rambu font-semibold; }
+    .nama-batang em { @apply block text-[.9rem] font-medium text-[#9a3b00] not-italic; }
+    .jalur { @apply relative col-span-2 row-start-2 mt-1.5 block h-3.5 rounded-r-sm bg-[#e2e9e8]; }
+    .jalur i { @apply block h-full rounded-r-sm bg-tua2; }
+    .jalur b { @apply absolute -top-1 -bottom-1 w-0.5 bg-tinta; }
+    .persen { @apply text-right font-rambu text-[1.08rem] font-semibold; font-variant-numeric: tabular-nums; }
+    @media (min-width: 640px) {
+        .batang { @apply grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5.5em]; }
+        .luas .batang { @apply grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_5.5em]; }
+        .jalur { @apply col-span-1 row-start-1 mt-0; }
+        .batang .jalur { grid-column: 2; }
+        .batang .persen { grid-column: 3; }
+    }
+}

@@ -4,12 +4,14 @@ namespace App\Filament\Resources\PeriodeResource\Pages;
 
 use App\Enums\Metode;
 use App\Enums\StatusPeriode;
+use App\Filament\Resources\KuesionerResource;
 use App\Filament\Resources\PeriodeResource;
 use App\Models\ItemMethod;
 use App\Models\PeriodTeamMember;
 use App\Models\User;
 use App\Penilaian\AlurPeriode;
 use App\Penilaian\HasilPeriode;
+use App\Penilaian\Publikasi;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -59,6 +61,22 @@ class RingkasanPeriode extends HalamanPeriode
             Action::make('tutup')->label('Tutup periode')->icon(Heroicon::OutlinedLockClosed)->visible($status(StatusPeriode::Dibuka))
                 ->requiresConfirmation()->modalDescription(fn () => 'Setelah ditutup, tidak ada isian yang diterima. '.AlurPeriode::kurangTarget($this->periode()))
                 ->action(fn () => $this->jalankan(fn () => AlurPeriode::tutup($this->periode()), 'Periode ditutup')),
+            Action::make('hasil')->label('Lihat hasil')->color('gray')->icon(Heroicon::OutlinedChartBar)->visible(fn () => $this->periode()->status !== StatusPeriode::Draf)
+                ->url(fn () => route('hasil.periode', $this->periode())),
+            Action::make('terbitkan')->label('Publikasikan')->icon(Heroicon::OutlinedCheckBadge)->visible($status(StatusPeriode::Ditutup))->modalWidth(Width::Large)
+                ->modalHeading('Publikasikan hasil')
+                ->modalDescription(function (): string {
+                    $h = HasilPeriode::hitung($this->periode());
+
+                    return 'Skor '.angka($h['persen']).'%. '.($h['sementara'] ? "Masih ada {$h['butir']['kosong']} dari {$h['butir']['total']} butir yang kosong. " : 'Semua butir sudah lengkap. ').'Hasilnya dibekukan dan bisa dibaca semua pembaca dashboard SML di site ini.';
+                })
+                ->schema(fn () => HasilPeriode::hitung($this->periode())['sementara'] ? [Textarea::make('alasan')->label('Alasan mempublikasikan sebelum lengkap')->required()->maxLength(1000)->trim()] : [])
+                ->modalSubmitActionLabel('Publikasikan')
+                ->action(fn (array $data) => $this->jalankan(fn () => Publikasi::terbitkan($this->periode(), KuesionerResource::pengguna(), $data['alasan'] ?? null), 'Hasil dipublikasikan')),
+            Action::make('tarik')->label('Batalkan publikasi')->color('gray')->visible(fn () => $status(StatusPeriode::Terbit)() && auth()->user()?->can('tarik', $this->periode()))
+                ->modalDescription('Pembaca dashboard tidak bisa melihat hasil ini lagi. Versi yang dibatalkan tetap tersimpan.')->modalWidth(Width::Large)
+                ->schema([Textarea::make('alasan')->label('Alasan')->required()->maxLength(1000)->trim()])
+                ->action(fn (array $data) => $this->jalankan(fn () => Publikasi::tarik($this->periode(), KuesionerResource::pengguna(), $data['alasan']), 'Publikasi dibatalkan')),
             Action::make('bukaLagi')->label('Buka lagi')->color('gray')->visible(fn () => $status(StatusPeriode::Ditutup)() && auth()->user()?->can('bukaLagi', $this->periode()))
                 ->schema([Textarea::make('alasan')->label('Alasan')->required()->maxLength(1000)->trim()])->modalWidth(Width::Large)
                 ->action(fn (array $data) => $this->jalankan(fn () => AlurPeriode::bukaLagi($this->periode(), $data['alasan']), 'Periode dibuka lagi')),

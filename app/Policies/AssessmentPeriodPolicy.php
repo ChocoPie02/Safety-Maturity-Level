@@ -40,6 +40,32 @@ class AssessmentPeriodPolicy
         return $user->peran() !== Peran::Viewer && AssessmentPeriod::query()->untuk($user)->whereKey($p->id)->exists();
     }
 
+    /** Pembaca dashboard hanya melihat hasil yang sudah terbit. Admin dan assessor juga melihat hasil sementara. */
+    public function lihatHasil(User $user, AssessmentPeriod $p): bool
+    {
+        return $p->status !== StatusPeriode::Draf && AssessmentPeriod::query()->untuk($user)->whereKey($p->id)->exists()
+            && ($p->status === StatusPeriode::Terbit || $user->peran() !== Peran::Viewer);
+    }
+
+    /** Skor per item dan daftar bukti. */
+    public function unduhRekap(User $user, AssessmentPeriod $p): bool
+    {
+        $sml = Module::query()->firstWhere('slug', 'sml');
+
+        return $this->lihatHasil($user, $p) && $sml && $user->bisaModul($sml, IzinModul::EksporData);
+    }
+
+    public function terbitkan(User $user, AssessmentPeriod $p): bool
+    {
+        return $this->update($user, $p);
+    }
+
+    /** Membatalkan publikasi. */
+    public function tarik(User $user, AssessmentPeriod $p): bool
+    {
+        return $user->adminPusat() && $this->view($user, $p);
+    }
+
     /** Mengisi penilaian: assessor dan admin, selama periodenya dibuka. */
     public function isi(User $user, AssessmentPeriod $p): bool
     {

@@ -1,8 +1,23 @@
 <x-tata :judul="$modul->name">
-    <a href="{{ route('hasil') }}" class="inline-flex min-h-9 items-center text-tua2 underline">Semua dashboard</a>
+    <a href="{{ route('hasil') }}" class="tautan">Semua dashboard</a>
     <h1>{{ $modul->name }}</h1>
-    <p class="mt-3 max-w-[62ch]">Belum ada hasil. Dashboard terisi setelah kuesioner dan penilaian modul ini berjalan.</p>
     @if ($modul->slug === 'sml')
-        <p class="mt-4"><a href="{{ route('standar') }}" class="inline-flex min-h-11 items-center text-tua2 underline">Baca standar penilaian SML</a></p>
+        @if ($periode->isEmpty())
+            <p class="mt-3 max-w-[62ch]">Belum ada hasil. Skornya muncul setelah periode penilaian {{ auth()->user()->peran() === \App\Enums\Peran::Viewer ? 'dipublikasikan' : 'dibuka' }}.</p>
+        @else
+            <div class="gulir mt-6"><table class="tabel">
+                <thead><tr><th>Periode</th><th>Site</th><th class="text-right!">Skor</th><th>Kategori</th></tr></thead>
+                <tbody>
+                    @foreach ($periode as $p)
+                        <tr><td><a class="font-semibold text-tua2 underline underline-offset-3" href="{{ route('hasil.periode', $p) }}">{{ $p->nama }}</a><span class="block text-[.95rem] text-redup">{{ $p->selesai->translatedFormat('j M Y') }}</span></td>
+                            <td>{{ $p->site->name }}</td><td class="text-right! font-semibold">{{ $p->hasilBerlaku ? angka($p->hasilBerlaku->persen).'%' : '' }}</td>
+                            <td>@if ($p->hasilBerlaku)<x-kategori :level="$p->hasilBerlaku->level"/>@else<span class="cap m-0!">{{ $p->status === \App\Enums\StatusPeriode::Dibuka ? 'Masih dinilai' : 'Belum dipublikasikan' }}</span>@endif</td></tr>
+                    @endforeach
+                </tbody>
+            </table></div>
+        @endif
+        @can('viewAny', \App\Models\MeasurementItem::class)<p class="mt-5"><a href="{{ route('standar') }}" class="tautan">Baca standar penilaian SML</a></p>@endcan
+    @else
+        <p class="mt-3 max-w-[62ch]">Belum ada hasil. Dashboard terisi setelah kuesioner dan penilaian modul ini berjalan.</p>
     @endif
 </x-tata>

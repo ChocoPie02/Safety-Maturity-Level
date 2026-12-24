@@ -2,6 +2,7 @@
 
 use App\Enums\Peran;
 use App\Http\Controllers\HasilController;
+use App\Http\Controllers\HasilSmlController;
 use App\Http\Controllers\IsiController;
 use App\Http\Controllers\Kerja\BerandaController;
 use App\Http\Controllers\Kerja\DokumenController;
@@ -22,6 +23,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/keluar', [MasukController::class, 'keluar'])->name('keluar');
     Route::get('/hasil', [HasilController::class, 'daftar'])->name('hasil');
     Route::get('/hasil/{modul:slug}', [HasilController::class, 'modul'])->name('hasil.modul');
+    Route::prefix('/hasil/sml/{periode}')->whereNumber('periode')->controller(HasilSmlController::class)->group(function () {
+        Route::get('/', 'periode')->name('hasil.periode');
+        Route::get('/parameter/{kode}', 'parameter')->name('hasil.parameter');
+        Route::put('/program/{program}', 'program')->name('hasil.program');
+        Route::get('/laporan.pdf', 'pdf')->name('hasil.pdf');
+        Route::get('/rekap.xlsx', 'rekap')->name('hasil.rekap');
+    });
     Route::get('/pratinjau/{kuesioner}', [IsiController::class, 'pratinjau'])->name('pratinjau');
     Route::get('/standar', StandarController::class)->name('standar');
     Route::view('/standar/cara-hitung', 'standar.hitungan')->can('viewAny', MeasurementItem::class)->name('standar.hitungan');
