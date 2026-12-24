@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MencatatPerubahan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'is_active'])]
 class Position extends Model
 {
+    use MencatatPerubahan;
+
     /** @var array<string, mixed> */
     protected $attributes = ['is_active' => true];
 
@@ -21,6 +24,16 @@ class Position extends Model
     public function employees(): HasMany
     {
         return $this->hasMany(Employee::class);
+    }
+
+    public static function kolomTercatat(): array
+    {
+        return ['name' => 'Nama', 'is_active' => 'Aktif'];
+    }
+
+    public function judulPerubahan(): string
+    {
+        return "Jabatan {$this->name}";
     }
 
     /** Data yang sudah dipakai hanya boleh dinonaktifkan. */

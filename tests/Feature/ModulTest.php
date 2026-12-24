@@ -5,7 +5,7 @@ use App\Enums\Peran;
 use App\Models\Module;
 
 beforeEach(function () {
-    $this->sml = Module::query()->create(['slug' => 'sml', 'name' => 'Modul Satu']);
+    $this->sml = Module::query()->updateOrCreate(['slug' => 'sml'], ['name' => 'Modul Satu']);
     $this->training = Module::query()->create(['slug' => 'training', 'name' => 'Modul Dua']);
 });
 

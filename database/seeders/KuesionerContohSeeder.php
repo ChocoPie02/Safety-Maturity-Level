@@ -8,16 +8,50 @@ use App\Models\Kuesioner;
 use App\Models\Module;
 use App\Models\Position;
 use App\Models\Site;
+use App\Services\EksporJawaban;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 /** Dua kuesioner karangan: satu tanpa identitas, satu dengan ID dan jabatan. */
 class KuesionerContohSeeder extends Seeder
 {
     public function run(): void
     {
-        if (Kuesioner::query()->exists()) {
+        if (! Kuesioner::query()->exists()) {
+            $this->kuesioner();
+        }
+        $this->jawaban();
+    }
+
+    /** Jawaban karangan, supaya tab Jawaban dan Rekap langsung ada isinya. */
+    private function jawaban(): void
+    {
+        $k = Kuesioner::query()->where('name', 'Evaluasi training (contoh)')->first();
+        if (! $k || $k->responses()->count() >= EksporJawaban::MINIMAL) {
             return;
         }
+        $isi = fn (J $j, int $n): string => match ($j) {
+            J::Skala => (string) [4, 5, 4, 3, 5, 4, 2, 4][$n % 8],
+            J::Ganda => ['["praktik"]', '["praktik","video"]', '["diskusi"]', '["praktik","diskusi"]'][$n % 4],
+            J::YaTidak => $n % 4 ? 'ya' : 'tidak',
+            default => ['Alatnya belum tersedia.', 'Belum ada waktu untuk mencoba.', 'Perlu pendampingan pengawas.'][$n % 3],
+        };
+        foreach ($k->links()->with('site')->orderBy('id')->limit(2)->get() as $urutan => $link) {
+            foreach (range(1, 12 + 3 * $urutan) as $n) {
+                $r = $k->responses()->create(['status' => 'NEW', 'notes' => '']);
+                $r->konteks()->create(['share_link_id' => $link->id, 'kunci_kirim' => (string) Str::uuid(), 'site_id' => $link->site_id, 'site_name' => $link->site->name, 'data_umum' => []]);
+                foreach ($k->pertanyaan() as $p) {
+                    if (! $p->opsi('syarat') || $n % 4 === 0) {
+                        $r->fieldsResponses()->create(['form_id' => $k->id, 'field_id' => $p->id, 'response' => $isi($p->jenis(), $n + $p->ordering * ($p->jenis() === J::Skala ? 1 : 0))]);
+                    }
+                }
+            }
+            $link->increment('terpakai', 12 + 3 * $urutan);
+        }
+    }
+
+    private function kuesioner(): void
+    {
         $modul = Module::query()->pluck('id', 'slug');
         $site = Site::query()->orderBy('id')->pluck('id');
 

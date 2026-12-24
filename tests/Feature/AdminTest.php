@@ -77,7 +77,7 @@ it('memasukkan karyawan baru ke site admin yang membuatnya', function () {
 });
 
 it('membuat akun dengan peran dan izin modul', function () {
-    $modul = Module::query()->create(['slug' => 'sml', 'name' => 'SML']);
+    $modul = Module::query()->where('slug', 'sml')->firstOrFail();
     $this->actingAs($this->pusat);
     $isi = ['name' => 'Tamu', 'email' => 'tamu@contoh.test', 'password' => 'rahasia12345', 'peran' => 'viewer', 'site_id' => $this->b->id];
     livewire(BuatUser::class)->fillForm([...$isi, 'password' => 'pendek'])->call('create')->assertHasFormErrors(['password']);
@@ -93,7 +93,7 @@ it('mewajibkan site untuk admin site', function () {
 });
 
 it('mencegah admin site menaikkan peran, memindah site, atau memberi izin yang tidak dimilikinya', function () {
-    $modul = Module::query()->create(['slug' => 'sml', 'name' => 'SML']);
+    $modul = Module::query()->where('slug', 'sml')->firstOrFail();
     $lihat = IzinModul::LihatDashboard->untuk($modul);
     $ekspor = IzinModul::EksporData->untuk($modul);
     $this->adminA->givePermissionTo($lihat);

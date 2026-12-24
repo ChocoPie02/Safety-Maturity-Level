@@ -131,6 +131,19 @@ test('menyusun kuesioner, mengisi dari HP, dan melihat jawabannya', async ({ pag
     await periksa(page, info, 'jawaban');
 });
 
+test('merekap jawaban dan menyaringnya per site', async ({ page }, info) => {
+    await masuk(page, 'super-admin');
+    await page.goto('/admin/kuesioner');
+    await page.getByRole('link', { name: 'Evaluasi training (contoh)' }).first().click();
+    await page.waitForURL(/builder/);
+    await page.goto(page.url().replace(/builder.*/, 'rekap'));
+    await page.getByText('Rata-rata menurut site').first().click();
+    await expect(page.getByRole('cell', { name: 'Site Contoh B' }).first()).toBeVisible();
+    await periksa(page, info, 'rekap');
+    await page.getByLabel('Site').selectOption({ label: 'Site Contoh B' });
+    await expect(page.getByText('Rata-rata menurut site')).toHaveCount(0);
+});
+
 test('dua kiriman bersamaan pada sisa satu jawaban hanya diterima satu', async ({ page, request }, info) => {
     await masuk(page, 'super-admin');
     await page.goto('/admin/kuesioner');

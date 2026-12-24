@@ -7,6 +7,7 @@ use App\Filament\Resources\KuesionerResource\Pages\BuilderKuesioner;
 use App\Filament\Resources\KuesionerResource\Pages\DaftarKuesioner;
 use App\Filament\Resources\KuesionerResource\Pages\JawabanKuesioner;
 use App\Filament\Resources\KuesionerResource\Pages\LinkKuesioner;
+use App\Filament\Resources\KuesionerResource\Pages\RekapKuesioner;
 use App\Models\Kuesioner;
 use App\Models\Module;
 use App\Models\Respon;
@@ -149,7 +150,7 @@ class KuesionerResource extends Resource
 
     public static function getRecordSubNavigation(Page $page): array
     {
-        return $page->generateNavigationItems([BuilderKuesioner::class, LinkKuesioner::class, JawabanKuesioner::class]);
+        return $page->generateNavigationItems([BuilderKuesioner::class, LinkKuesioner::class, JawabanKuesioner::class, RekapKuesioner::class]);
     }
 
     public static function getPages(): array
@@ -159,6 +160,7 @@ class KuesionerResource extends Resource
             'builder' => BuilderKuesioner::route('/{record}/builder'),
             'link' => LinkKuesioner::route('/{record}/link'),
             'jawaban' => JawabanKuesioner::route('/{record}/jawaban'),
+            'rekap' => RekapKuesioner::route('/{record}/rekap'),
         ];
     }
 }

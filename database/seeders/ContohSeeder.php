@@ -18,7 +18,7 @@ class ContohSeeder extends Seeder
         $departemen = array_map(fn (string $n) => Department::query()->firstOrCreate(['name' => $n]), ['Produksi', 'Plant', 'HSE', 'Logistik']);
         $jabatan = array_map(fn (string $n) => Position::query()->firstOrCreate(['name' => $n]), ['Operator', 'Mekanik', 'Crew', 'Admin', 'Safety Officer', 'Foreman', 'Supervisor', 'Kepala Departemen', 'PJO']);
 
-        foreach (['sml' => 'Safety Maturity Level', 'evaluasi-training' => 'Evaluasi training', 'safety-off-the-job' => 'Safety off the job'] as $slug => $nama) {
+        foreach (['evaluasi-training' => 'Evaluasi training', 'safety-off-the-job' => 'Safety off the job'] as $slug => $nama) {
             Module::query()->firstOrCreate(['slug' => $slug], ['name' => $nama]);
         }
 
